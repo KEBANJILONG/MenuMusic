@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "menumusic",
+  "version": "${version}",
+  "name": "Menu Music Selector",
+  "description": "Pick any vanilla or custom track for the main menu and in-game music, with rich metadata tooltips.",
+  "authors": ["Rix"],
+  "contributors": [],
+  "license": "MIT",
+  "icon": "assets/menumusic/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.menumusic.MenuMusicClient"],
+    "modmenu": ["dev.menumusic.compat.ModMenuIntegration"]
+  },
+  "mixins": [
+    {"config": "menumusic.client.mixins.json", "environment": "client"}
+  ],
+  "suggests": {
+    "modmenu": ">=21.0.0"
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "${minecraft}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

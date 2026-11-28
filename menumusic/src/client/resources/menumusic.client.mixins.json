@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.menumusic.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MinecraftMixin",
+    "MusicManagerAccessor",
+    "MusicManagerMixin",
+    "SoundBufferLibraryMixin",
+    "SoundManagerAccessor",
+    "OptionsScreenMixin"
+  ],
+  "injectors": {"defaultRequire": 1}
+}

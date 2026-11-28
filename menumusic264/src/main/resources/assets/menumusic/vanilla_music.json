@@ -1,0 +1,1117 @@
+{
+  "music/menu/mutation": {
+    "title": "Mutation",
+    "zh": "变异",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "menu"
+    ],
+    "note": "1.7.2「改变世界的更新」加入，主菜单四首之一"
+  },
+  "music/menu/moog_city_2": {
+    "title": "Moog City 2",
+    "zh": "穆格之城 2",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "menu"
+    ],
+    "note": "1.7.2 起的主菜单曲目，出自专辑 Minecraft: Volume Beta"
+  },
+  "music/menu/beginning_2": {
+    "title": "Beginning 2",
+    "zh": "开始 2",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "menu"
+    ],
+    "note": "1.7.2 起的主菜单曲目"
+  },
+  "music/menu/floating_trees": {
+    "title": "Floating Trees",
+    "zh": "漂浮的树",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "menu"
+    ],
+    "note": "1.7.2 起的主菜单曲目，也是菜单中时长最长的一首"
+  },
+  "music/game/minecraft": {
+    "title": "Minecraft",
+    "zh": "我的世界",
+    "artist": "C418",
+    "version": "Classic 0.0.22a",
+    "date": "2009-08",
+    "usage": [
+      "overworld"
+    ],
+    "note": "游戏最早的主题旋律，生存模式最常见的一首"
+  },
+  "music/game/clark": {
+    "title": "Clark",
+    "zh": "克拉克",
+    "artist": "C418",
+    "version": "Classic 0.0.22a",
+    "date": "2009-08",
+    "usage": [
+      "overworld"
+    ],
+    "note": "最早加入的三首背景音乐之一"
+  },
+  "music/game/sweden": {
+    "title": "Sweden",
+    "zh": "瑞典",
+    "artist": "C418",
+    "version": "Classic 0.0.22a",
+    "date": "2009-08",
+    "usage": [
+      "overworld"
+    ],
+    "note": "最广为人知的一首，常被视为 Minecraft 的代表曲"
+  },
+  "music/game/subwoofer_lullaby": {
+    "title": "Subwoofer Lullaby",
+    "zh": "低音炮摇篮曲",
+    "artist": "C418",
+    "version": "Alpha v1.0.14",
+    "date": "2010-07",
+    "usage": [
+      "overworld"
+    ],
+    "note": "与唱片一同在 Alpha 期加入"
+  },
+  "music/game/living_mice": {
+    "title": "Living Mice",
+    "zh": "活着的老鼠",
+    "artist": "C418",
+    "version": "Alpha v1.0.14",
+    "date": "2010-07",
+    "usage": [
+      "overworld"
+    ],
+    "note": "专辑 Minecraft: Volume Alpha 收录曲"
+  },
+  "music/game/haggstrom": {
+    "title": "Haggstrom",
+    "zh": "哈格斯特罗姆",
+    "artist": "C418",
+    "version": "Alpha v1.0.14",
+    "date": "2010-07",
+    "usage": [
+      "overworld"
+    ],
+    "note": "专辑 Minecraft: Volume Alpha 收录曲"
+  },
+  "music/game/danny": {
+    "title": "Danny",
+    "zh": "丹尼",
+    "artist": "C418",
+    "version": "Alpha v1.2.0",
+    "date": "2010-10",
+    "usage": [
+      "overworld"
+    ],
+    "note": "Alpha 后期扩充的生存曲目"
+  },
+  "music/game/key": {
+    "title": "Key",
+    "zh": "钥匙",
+    "artist": "C418",
+    "version": "Alpha v1.2.0",
+    "date": "2010-10",
+    "usage": [
+      "overworld"
+    ],
+    "note": "游戏中时长最短的背景音乐之一"
+  },
+  "music/game/oxygene": {
+    "title": "Oxygène",
+    "zh": "氧气",
+    "artist": "C418",
+    "version": "Alpha v1.2.0",
+    "date": "2010-10",
+    "usage": [
+      "overworld"
+    ],
+    "note": "Alpha 后期扩充的生存曲目"
+  },
+  "music/game/dry_hands": {
+    "title": "Dry Hands",
+    "zh": "干手",
+    "artist": "C418",
+    "version": "Alpha v1.2.0",
+    "date": "2010-10",
+    "usage": [
+      "overworld"
+    ],
+    "note": "常出现在安静、空旷的场景"
+  },
+  "music/game/wet_hands": {
+    "title": "Wet Hands",
+    "zh": "湿手",
+    "artist": "C418",
+    "version": "Alpha v1.2.0",
+    "date": "2010-10",
+    "usage": [
+      "overworld"
+    ],
+    "note": "钢琴独奏，氛围宁静"
+  },
+  "music/game/mice_on_venus": {
+    "title": "Mice on Venus",
+    "zh": "金星上的老鼠",
+    "artist": "C418",
+    "version": "Alpha v1.2.0",
+    "date": "2010-10",
+    "usage": [
+      "overworld"
+    ],
+    "note": "前奏极简，后段逐渐展开"
+  },
+  "music/game/creative/biome_fest": {
+    "title": "Biome Fest",
+    "zh": "生物群系节",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "creative"
+    ],
+    "note": "创造模式专属播放列表"
+  },
+  "music/game/creative/blind_spots": {
+    "title": "Blind Spots",
+    "zh": "盲点",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "creative"
+    ],
+    "note": "创造模式专属播放列表"
+  },
+  "music/game/creative/haunt_muskie": {
+    "title": "Haunt Muskie",
+    "zh": "闹鬼的麝香鱼",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "creative"
+    ],
+    "note": "创造模式专属播放列表"
+  },
+  "music/game/creative/aria_math": {
+    "title": "Aria Math",
+    "zh": "咏叹调数学",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "creative"
+    ],
+    "note": "创造模式中最知名的一首"
+  },
+  "music/game/creative/dreiton": {
+    "title": "Dreiton",
+    "zh": "德雷顿",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "creative"
+    ],
+    "note": "创造模式专属播放列表"
+  },
+  "music/game/creative/taswell": {
+    "title": "Taswell",
+    "zh": "塔斯韦尔",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "creative"
+    ],
+    "note": "创造模式专属播放列表"
+  },
+  "music/game/nether/concrete_halls": {
+    "title": "Concrete Halls",
+    "zh": "混凝土大厅",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "nether"
+    ],
+    "note": "1.16 前为下界通用背景音乐"
+  },
+  "music/game/nether/dead_voxel": {
+    "title": "Dead Voxel",
+    "zh": "死寂体素",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "nether"
+    ],
+    "note": "1.16 前为下界通用背景音乐"
+  },
+  "music/game/nether/warmth": {
+    "title": "Warmth",
+    "zh": "温暖",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "nether"
+    ],
+    "note": "1.16 前为下界通用背景音乐"
+  },
+  "music/game/nether/ballad_of_the_cats": {
+    "title": "Ballad of the Cats",
+    "zh": "猫之歌",
+    "artist": "C418",
+    "version": "1.7.2",
+    "date": "2013-10-25",
+    "usage": [
+      "nether"
+    ],
+    "note": "1.16 前为下界通用背景音乐"
+  },
+  "music/game/nether/crimson_forest/chrysopoeia": {
+    "title": "Chrysopoeia",
+    "zh": "点金术",
+    "artist": "Lena Raine",
+    "version": "1.16",
+    "date": "2020-06-23",
+    "usage": [
+      "crimson_forest"
+    ],
+    "note": "绯红森林专属曲目"
+  },
+  "music/game/nether/nether_wastes/rubedo": {
+    "title": "Rubedo",
+    "zh": "红化",
+    "artist": "Lena Raine",
+    "version": "1.16",
+    "date": "2020-06-23",
+    "usage": [
+      "nether_wastes"
+    ],
+    "note": "下界荒地专属曲目"
+  },
+  "music/game/nether/soulsand_valley/so_below": {
+    "title": "So Below",
+    "zh": "地下",
+    "artist": "Lena Raine",
+    "version": "1.16",
+    "date": "2020-06-23",
+    "usage": [
+      "soul_sand_valley",
+      "basalt_deltas"
+    ],
+    "note": "灵魂沙峡谷与玄武岩三角洲共享"
+  },
+  "music/game/end/boss": {
+    "title": "Boss",
+    "zh": "首领",
+    "artist": "C418",
+    "version": "1.9",
+    "date": "2016-02-29",
+    "usage": [
+      "end_boss"
+    ],
+    "note": "末影龙战斗专用，无法被本模组替换"
+  },
+  "music/game/end/the_end": {
+    "title": "The End",
+    "zh": "末地",
+    "artist": "C418",
+    "version": "1.9",
+    "date": "2016-02-29",
+    "usage": [
+      "end"
+    ],
+    "note": "末地外岛与末地城的背景音乐"
+  },
+  "music/game/end/alpha": {
+    "title": "Alpha",
+    "zh": "阿尔法",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "credits"
+    ],
+    "note": "终末之诗／制作人员名单配乐"
+  },
+  "music/game/water/axolotl": {
+    "title": "Axolotl",
+    "zh": "美西螈",
+    "artist": "C418",
+    "version": "1.13",
+    "date": "2018-07-18",
+    "usage": [
+      "underwater"
+    ],
+    "note": "水下专属播放列表"
+  },
+  "music/game/water/dragon_fish": {
+    "title": "Dragon Fish",
+    "zh": "龙鱼",
+    "artist": "C418",
+    "version": "1.13",
+    "date": "2018-07-18",
+    "usage": [
+      "underwater"
+    ],
+    "note": "水下专属播放列表"
+  },
+  "music/game/water/shuniji": {
+    "title": "Shuniji",
+    "zh": "春吉",
+    "artist": "C418",
+    "version": "1.13",
+    "date": "2018-07-18",
+    "usage": [
+      "underwater"
+    ],
+    "note": "水下专属播放列表"
+  },
+  "music/game/an_ordinary_day": {
+    "title": "An Ordinary Day",
+    "zh": "平凡的一天",
+    "artist": "Kumi Tanioka",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "dripstone_caves",
+      "lush_caves",
+      "snowy_slopes"
+    ],
+    "note": "洞穴与山崖第二部分加入"
+  },
+  "music/game/comforting_memories": {
+    "title": "Comforting Memories",
+    "zh": "慰藉的回忆",
+    "artist": "Kumi Tanioka",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "forest",
+      "grove"
+    ],
+    "note": "森林与雪林氛围"
+  },
+  "music/game/floating_dream": {
+    "title": "Floating Dream",
+    "zh": "漂浮的梦",
+    "artist": "Kumi Tanioka",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "peaks",
+      "lush_caves"
+    ],
+    "note": "山峰与繁茂洞穴"
+  },
+  "music/game/infinite_amethyst": {
+    "title": "Infinite Amethyst",
+    "zh": "无尽紫水晶",
+    "artist": "Lena Raine",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "dripstone_caves",
+      "grove"
+    ],
+    "note": "溶洞与雪林"
+  },
+  "music/game/left_to_bloom": {
+    "title": "Left to Bloom",
+    "zh": "待放",
+    "artist": "Lena Raine",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "meadow",
+      "lush_caves"
+    ],
+    "note": "草甸与繁茂洞穴"
+  },
+  "music/game/one_more_day": {
+    "title": "One More Day",
+    "zh": "再多一天",
+    "artist": "Lena Raine",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "meadow",
+      "snowy_slopes",
+      "lush_caves"
+    ],
+    "note": "草甸、积雪山坡"
+  },
+  "music/game/stand_tall": {
+    "title": "Stand Tall",
+    "zh": "屹立",
+    "artist": "Lena Raine",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "peaks",
+      "snowy_slopes",
+      "stony_peaks"
+    ],
+    "note": "高山地带专属"
+  },
+  "music/game/wending": {
+    "title": "Wending",
+    "zh": "蜿蜒",
+    "artist": "Lena Raine",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "dripstone_caves",
+      "grove",
+      "stony_peaks"
+    ],
+    "note": "溶洞与裸岩山峰"
+  },
+  "music/game/ancestry": {
+    "title": "Ancestry",
+    "zh": "先祖",
+    "artist": "Lena Raine",
+    "version": "1.19",
+    "date": "2022-06-07",
+    "usage": [
+      "deep_dark",
+      "ancient_city"
+    ],
+    "note": "深暗之域／远古城市专属"
+  },
+  "music/game/swamp/aerie": {
+    "title": "Aerie",
+    "zh": "鹰巢",
+    "artist": "Lena Raine",
+    "version": "1.19",
+    "date": "2022-06-07",
+    "usage": [
+      "forest",
+      "swamp",
+      "lush_caves"
+    ],
+    "note": "荒野更新加入的森林系曲目"
+  },
+  "music/game/swamp/firebugs": {
+    "title": "Firebugs",
+    "zh": "萤火虫",
+    "artist": "Lena Raine",
+    "version": "1.19",
+    "date": "2022-06-07",
+    "usage": [
+      "forest",
+      "swamp",
+      "lush_caves"
+    ],
+    "note": "荒野更新加入的森林系曲目"
+  },
+  "music/game/swamp/labyrinthine": {
+    "title": "Labyrinthine",
+    "zh": "迷宫",
+    "artist": "Lena Raine",
+    "version": "1.19",
+    "date": "2022-06-07",
+    "usage": [
+      "forest",
+      "swamp",
+      "lush_caves"
+    ],
+    "note": "荒野更新加入的森林系曲目"
+  },
+  "music/game/a_familiar_room": {
+    "title": "A Familiar Room",
+    "zh": "熟悉的房间",
+    "artist": "Aaron Cherof",
+    "version": "1.20",
+    "date": "2023-06-07",
+    "usage": [
+      "overworld",
+      "creative"
+    ],
+    "note": "1.20 起加入通用生存与创造播放列表"
+  },
+  "music/game/bromeliad": {
+    "title": "Bromeliad",
+    "zh": "凤梨科",
+    "artist": "Aaron Cherof",
+    "version": "1.20",
+    "date": "2023-06-07",
+    "usage": [
+      "jungle",
+      "bamboo_jungle",
+      "cherry_grove",
+      "flower_forest",
+      "forest"
+    ],
+    "note": "丛林与樱花树林"
+  },
+  "music/game/crescent_dunes": {
+    "title": "Crescent Dunes",
+    "zh": "新月沙丘",
+    "artist": "Aaron Cherof",
+    "version": "1.20",
+    "date": "2023-06-07",
+    "usage": [
+      "desert",
+      "badlands"
+    ],
+    "note": "沙漠与恶地"
+  },
+  "music/game/echo_in_the_wind": {
+    "title": "Echo in the Wind",
+    "zh": "风中的回声",
+    "artist": "Aaron Cherof",
+    "version": "1.20",
+    "date": "2023-06-07",
+    "usage": [
+      "badlands",
+      "cherry_grove",
+      "flower_forest",
+      "lush_caves"
+    ],
+    "note": "恶地与樱花树林"
+  },
+  "music/game/deeper": {
+    "title": "Deeper",
+    "zh": "更深",
+    "artist": "Lena Raine",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "deep_dark",
+      "dripstone_caves"
+    ],
+    "note": "1.21 起同时进入主菜单与深暗之域播放列表"
+  },
+  "music/game/eld_unknown": {
+    "title": "Eld Unknown",
+    "zh": "未知的古老",
+    "artist": "Lena Raine",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "dripstone_caves",
+      "grove",
+      "stony_peaks"
+    ],
+    "note": "1.21 起可作主菜单音乐"
+  },
+  "music/game/endless": {
+    "title": "Endless",
+    "zh": "无尽",
+    "artist": "Lena Raine",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "dripstone_caves",
+      "grove",
+      "peaks"
+    ],
+    "note": "1.21 起可作主菜单音乐"
+  },
+  "music/game/featherfall": {
+    "title": "Featherfall",
+    "zh": "羽落",
+    "artist": "Aaron Cherof",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "overworld",
+      "badlands",
+      "cherry_grove"
+    ],
+    "note": "1.21 起可作主菜单音乐"
+  },
+  "music/game/komorebi": {
+    "title": "komorebi",
+    "zh": "木漏れ日",
+    "artist": "Kumi Tanioka",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "overworld",
+      "creative"
+    ],
+    "note": "1.21 起可作主菜单音乐"
+  },
+  "music/game/pokopoko": {
+    "title": "pokopoko",
+    "zh": "噗可噗可",
+    "artist": "Kumi Tanioka",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "dripstone_caves",
+      "grove",
+      "peaks",
+      "snowy_slopes"
+    ],
+    "note": "1.21 起可作主菜单音乐"
+  },
+  "music/game/puzzlebox": {
+    "title": "Puzzlebox",
+    "zh": "谜盒",
+    "artist": "Aaron Cherof",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "overworld",
+      "creative"
+    ],
+    "note": "1.21 起可作主菜单音乐"
+  },
+  "music/game/watcher": {
+    "title": "Watcher",
+    "zh": "守望者",
+    "artist": "Aaron Cherof",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "overworld",
+      "creative"
+    ],
+    "note": "1.21 起可作主菜单音乐"
+  },
+  "music/game/yakusoku": {
+    "title": "yakusoku",
+    "zh": "约定",
+    "artist": "Kumi Tanioka",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "menu",
+      "overworld",
+      "creative"
+    ],
+    "note": "1.21 起可作主菜单音乐"
+  },
+  "music/game/below_and_above": {
+    "title": "Below and Above",
+    "zh": "上下之间",
+    "artist": "Amos Roddy",
+    "version": "1.21.6",
+    "date": "2025-06-17",
+    "usage": [
+      "menu",
+      "overworld",
+      "cherry_grove"
+    ],
+    "note": "「追逐天空」更新加入，樱花树林强调"
+  },
+  "music/game/broken_clocks": {
+    "title": "Broken Clocks",
+    "zh": "破碎的钟",
+    "artist": "Amos Roddy",
+    "version": "1.21.6",
+    "date": "2025-06-17",
+    "usage": [
+      "menu",
+      "overworld",
+      "forest"
+    ],
+    "note": "「追逐天空」更新加入，森林强调"
+  },
+  "music/game/fireflies": {
+    "title": "Fireflies",
+    "zh": "萤火",
+    "artist": "Amos Roddy",
+    "version": "1.21.6",
+    "date": "2025-06-17",
+    "usage": [
+      "menu",
+      "overworld",
+      "desert"
+    ],
+    "note": "「追逐天空」更新加入，沙漠强调"
+  },
+  "music/game/lilypad": {
+    "title": "Lilypad",
+    "zh": "睡莲",
+    "artist": "Amos Roddy",
+    "version": "1.21.6",
+    "date": "2025-06-17",
+    "usage": [
+      "menu",
+      "overworld",
+      "grove",
+      "peaks"
+    ],
+    "note": "「追逐天空」更新加入，雪林／冰封山峰强调"
+  },
+  "music/game/os_piano": {
+    "title": "O's Piano",
+    "zh": "O 的钢琴",
+    "artist": "Amos Roddy",
+    "version": "1.21.6",
+    "date": "2025-06-17",
+    "usage": [
+      "menu",
+      "overworld",
+      "lush_caves"
+    ],
+    "note": "「追逐天空」更新加入，繁茂洞穴强调"
+  },
+  "music/game/ebb": {
+    "title": "Ebb",
+    "zh": "退潮",
+    "artist": "fingerspit",
+    "version": "26.2",
+    "date": "2026-05",
+    "usage": [
+      "menu",
+      "overworld",
+      "dripstone_caves",
+      "peaks",
+      "swamp",
+      "sulfur_caves"
+    ],
+    "note": "26.2 加入，溶洞、雪峰、沼泽、硫黄洞穴"
+  },
+  "music/game/home": {
+    "title": "Home",
+    "zh": "家",
+    "artist": "fingerspit",
+    "version": "26.2",
+    "date": "2026-05",
+    "usage": [
+      "menu",
+      "overworld",
+      "jungle",
+      "bamboo_jungle",
+      "cherry_grove",
+      "meadow",
+      "peaks"
+    ],
+    "note": "26.2 加入，竹林、丛林、草甸"
+  },
+  "music/game/memories": {
+    "title": "Memories",
+    "zh": "记忆",
+    "artist": "fingerspit",
+    "version": "26.2",
+    "date": "2026-05",
+    "usage": [
+      "menu",
+      "overworld",
+      "badlands",
+      "desert",
+      "cherry_grove",
+      "flower_forest",
+      "forest"
+    ],
+    "note": "26.2 加入，恶地、沙漠、樱花树林"
+  },
+  "music/game/nightly": {
+    "title": "Nightly",
+    "zh": "夜夜",
+    "artist": "fingerspit",
+    "version": "26.2",
+    "date": "2026-05",
+    "usage": [
+      "menu",
+      "overworld",
+      "cherry_grove",
+      "dripstone_caves",
+      "peaks",
+      "snowy_slopes",
+      "stony_peaks"
+    ],
+    "note": "26.2 加入，夜间的山峰与樱花树林"
+  },
+  "music/game/shores": {
+    "title": "Shores",
+    "zh": "海岸",
+    "artist": "fingerspit",
+    "version": "26.2",
+    "date": "2026-05",
+    "usage": [
+      "menu",
+      "overworld",
+      "dripstone_caves",
+      "flower_forest",
+      "forest",
+      "lush_caves",
+      "taiga"
+    ],
+    "note": "26.2 加入，森林与洞穴"
+  },
+  "records/13": {
+    "title": "13",
+    "zh": "13",
+    "artist": "C418",
+    "version": "Alpha v1.0.14",
+    "date": "2010-07",
+    "usage": [
+      "disc"
+    ],
+    "note": "最早的两张唱片之一，氛围诡异"
+  },
+  "records/cat": {
+    "title": "cat",
+    "zh": "猫",
+    "artist": "C418",
+    "version": "Alpha v1.0.14",
+    "date": "2010-07",
+    "usage": [
+      "disc"
+    ],
+    "note": "最早的两张唱片之一"
+  },
+  "records/blocks": {
+    "title": "blocks",
+    "zh": "方块",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.0 起可在地牢箱子里找到"
+  },
+  "records/chirp": {
+    "title": "chirp",
+    "zh": "啁啾",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.0 起加入"
+  },
+  "records/far": {
+    "title": "far",
+    "zh": "远方",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.0 起加入"
+  },
+  "records/mall": {
+    "title": "mall",
+    "zh": "商场",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.0 起加入"
+  },
+  "records/mellohi": {
+    "title": "mellohi",
+    "zh": "旋律",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.0 起加入"
+  },
+  "records/stal": {
+    "title": "stal",
+    "zh": "停滞",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.0 起加入"
+  },
+  "records/strad": {
+    "title": "strad",
+    "zh": "斯特拉德",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.0 起加入"
+  },
+  "records/ward": {
+    "title": "ward",
+    "zh": "守护",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.0 起加入"
+  },
+  "records/11": {
+    "title": "11",
+    "zh": "11",
+    "artist": "C418",
+    "version": "1.0",
+    "date": "2011-11-18",
+    "usage": [
+      "disc"
+    ],
+    "note": "结尾有反向录音的都市传说"
+  },
+  "records/wait": {
+    "title": "wait",
+    "zh": "等待",
+    "artist": "C418",
+    "version": "1.4.6",
+    "date": "2012-12-20",
+    "usage": [
+      "disc"
+    ],
+    "note": "1.4.6 加入"
+  },
+  "records/pigstep": {
+    "title": "Pigstep",
+    "zh": "猪步舞",
+    "artist": "Lena Raine",
+    "version": "1.16",
+    "date": "2020-06-23",
+    "usage": [
+      "disc"
+    ],
+    "note": "下界要塞／堡垒遗迹宝箱获得"
+  },
+  "records/otherside": {
+    "title": "otherside",
+    "zh": "彼岸",
+    "artist": "Lena Raine",
+    "version": "1.18",
+    "date": "2021-11-30",
+    "usage": [
+      "disc"
+    ],
+    "note": "地牢与要塞宝箱稀有掉落"
+  },
+  "records/5": {
+    "title": "5",
+    "zh": "5",
+    "artist": "Samuel Åberg",
+    "version": "1.19",
+    "date": "2022-06-07",
+    "usage": [
+      "disc"
+    ],
+    "note": "远古城市冰窖箱中获得"
+  },
+  "records/relic": {
+    "title": "relic",
+    "zh": "遗物",
+    "artist": "Aaron Cherof",
+    "version": "1.20",
+    "date": "2023-06-07",
+    "usage": [
+      "disc"
+    ],
+    "note": "考古：可疑的沙砾中获得"
+  },
+  "records/precipice": {
+    "title": "Precipice",
+    "zh": "悬崖",
+    "artist": "Aaron Cherof",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "disc"
+    ],
+    "note": "试炼密室奖励箱获得"
+  },
+  "records/creator": {
+    "title": "Creator",
+    "zh": "创造者",
+    "artist": "Lena Raine",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "disc"
+    ],
+    "note": "不祥宝库获得"
+  },
+  "records/creator_music_box": {
+    "title": "Creator (Music Box)",
+    "zh": "创造者（八音盒）",
+    "artist": "Lena Raine",
+    "version": "1.21",
+    "date": "2024-06-13",
+    "usage": [
+      "disc"
+    ],
+    "note": "不祥宝库获得的八音盒版本"
+  },
+  "records/lava_chicken": {
+    "title": "Lava Chicken",
+    "zh": "熔岩鸡",
+    "artist": "Hyper Potions",
+    "version": "1.21.7",
+    "date": "2025-07",
+    "usage": [
+      "disc"
+    ],
+    "note": "击杀鸡骑士幼年僵尸掉落"
+  },
+  "records/tears": {
+    "title": "Tears",
+    "zh": "泪",
+    "artist": "Amos Roddy",
+    "version": "1.21.6",
+    "date": "2025-06-17",
+    "usage": [
+      "disc"
+    ],
+    "note": "用反弹的恶魂火球击杀恶魂获得"
+  },
+  "records/bounce": {
+    "title": "Bounce",
+    "zh": "弹跳",
+    "artist": "fingerspit",
+    "version": "26.2",
+    "date": "2026-05",
+    "usage": [
+      "disc"
+    ],
+    "note": "硫黄洞穴废弃矿井的运输矿车中获得"
+  },
+  "records/flurry": {
+    "title": "Flurry",
+    "zh": "风雪",
+    "artist": "Hyper Potions",
+    "version": "26.4",
+    "date": "2026-11",
+    "usage": [
+      "disc"
+    ],
+    "note": "雪屋地下室箱子中获得（26.4 快照新增）"
+  }
+}
