@@ -9,10 +9,10 @@
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric-DBD0B4" alt="Fabric">
   <img src="https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white" alt="Java 25">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT">
-  <img src="https://img.shields.io/badge/Version-1.2.0-9C6ADE" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/Version-1.2.1-9C6ADE" alt="Version 1.2.1">
 </p>
 
-**作者 / Author: Rix** · **版本 / Version 1.2.0** · **Minecraft Java 26.3 / 26.4**（Fabric Loader 0.20.1+，Java 25）
+**作者 / Author: Rix** · **版本 / Version 1.2.1** · **Minecraft Java 26.3 / 26.4**（Fabric Loader 0.20.1+，Java 25）
 
 纯客户端模组，服务器无需安装；单人、多人、Realms 均可使用。
 Pure client-side mod — the server does not need it. Works in single-player, multiplayer and Realms.
@@ -57,8 +57,8 @@ Pure client-side mod — the server does not need it. Works in single-player, mu
 
 1. 安装 **Fabric Loader 0.20.1+**，游戏版本 26.3 或 26.4。
 2. 把 **Fabric API** 与对应 jar 一起放进 `mods/`：
-   - Minecraft **26.3** → `MenuMusic-1.2.0-mc26.3.jar`
-   - Minecraft **26.4** → `MenuMusic-1.2.0-mc26.4-pre1.jar`
+   - Minecraft **26.3** → `MenuMusic-1.2.1-mc26.3.jar`
+   - Minecraft **26.4** → `MenuMusic-1.2.1-mc26.4.jar`
 3. 启动游戏，进入 **选项…** ——「音乐和声音…」旁边会多出一个 **音乐选择…** 按钮。
    装了 **Mod Menu** 也可从模组列表点配置按钮直接打开。
 
@@ -112,6 +112,7 @@ cd menumusic264   && ./gradlew build   # 26.4（需 Loom 1.19.7+）
 
 ### 📜 更新日志
 
+- **1.2.1**：适配 **Minecraft 26.4 正式版**；新增 `-mc26.4.jar`；修复 26.4 下空格无法暂停；26.4 实机验证通过。
 - **1.2.0**：新增播放列表（自建／我喜欢的音乐／最近播放／绑定场景）、四种循环模式、完整播放条、页签内键盘操作；修复 **WAV / MP3 播放崩溃（SIGSEGV）**。
 - **1.1.2**：快捷键默认未指定；Mod Menu 显示作者 Rix。
 - **1.1.0**：入口迁入原版「选项…」；适配 Mod Menu。
@@ -156,8 +157,8 @@ See the gallery above — title screen, options entry, music library, playlist e
 
 1. Install **Fabric Loader 0.20.1+**, Minecraft **26.3** or **26.4**.
 2. Drop **Fabric API** and the matching jar into `mods/`:
-   - Minecraft **26.3** → `MenuMusic-1.2.0-mc26.3.jar`
-   - Minecraft **26.4** → `MenuMusic-1.2.0-mc26.4-pre1.jar`
+   - Minecraft **26.3** → `MenuMusic-1.2.1-mc26.3.jar`
+   - Minecraft **26.4** → `MenuMusic-1.2.1-mc26.4.jar`
 3. Launch, open **Options…** — a new **Music Selector…** button appears next to "Music & Sounds…".
    With **Mod Menu** installed you can also open it from the mod list.
 
@@ -211,6 +212,7 @@ Two project directories share almost all code; only the GUI API shims differ:
 
 ### 📜 Changelog
 
+- **1.2.1** — Adapted to **Minecraft 26.4 stable**; new `-mc26.4.jar`; fixed Space-to-pause on 26.4; verified in-game.
 - **1.2.0** — Added playlists (custom / favorites / recently played / scene binding), four loop modes, a full player bar, in-tab keyboard shortcuts; fixed the **WAV/MP3 playback crash (SIGSEGV)**.
 - **1.1.2** — Keybinding unbound by default; Mod Menu shows author Rix.
 - **1.1.0** — Entry moved into vanilla Options…; Mod Menu config entry.

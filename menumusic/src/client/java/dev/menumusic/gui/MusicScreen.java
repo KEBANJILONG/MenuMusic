@@ -1295,6 +1295,13 @@ public class MusicScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        // A focused button eats the space key on 26.4, which would silently
+        // re-trigger that button instead of pausing. Claim it first.
+        if ((this.search == null || !this.search.isFocused())
+                && event.key() == InputConstants.KEY_SPACE) {
+            PlaylistPlayer.togglePlayback();
+            return true;
+        }
         if (super.keyPressed(event)) {
             return true;
         }
@@ -1302,9 +1309,6 @@ public class MusicScreen extends Screen {
             return false;
         }
         switch (event.key()) {
-            case InputConstants.KEY_SPACE:
-                PlaylistPlayer.togglePlayback();
-                return true;
             case InputConstants.KEY_RIGHT:
                 if (PlaylistPlayer.active()) {
                     PlaylistPlayer.next();

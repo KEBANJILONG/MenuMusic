@@ -1,7 +1,7 @@
 # 开发记录与经验 · Menu Music Selector
 
-> 这份文档记录模组从 0 到 1.2.0 的完整过程：需求怎么变、架构怎么定、哪些坑踩过、怎么验证的。
-> 面向后续维护者（也可能是几个月后的自己）。所有结论都在 Minecraft 26.3 / 26.4-pre-1 实机验证过。
+> 这份文档记录模组从 0 到 1.2.1 的完整过程：需求怎么变、架构怎么定、哪些坑踩过、怎么验证的。
+> 面向后续维护者（也可能是几个月后的自己）。所有结论都在 Minecraft 26.3 / 26.4 实机验证过（26.4 于 2026-12-11 补测）。
 
 ---
 
@@ -11,10 +11,10 @@
 | --- | --- |
 | 模组名 | Menu Music Selector（`menumusic`） |
 | 作者 | Rix |
-| 当前版本 | 1.2.0 |
-| 目标环境 | Minecraft Java 26.3 / 26.4-pre-1，Fabric Loader 0.20.1+，Java 25 |
+| 当前版本 | 1.2.1 |
+| 目标环境 | Minecraft Java 26.3 / 26.4（正式版），Fabric Loader 0.20.1+，Java 25 |
 | 环境类型 | 纯客户端（`environment: client`），服务器无需安装 |
-| 代码量 | Java 约 4170 行（24 个文件）+ 93 条原版曲目资料 JSON（1116 行） |
+| 代码量 | Java 约 4180 行（24 个文件）+ 93 条原版曲目资料 JSON（1116 行） |
 | 核心依赖 | Fabric API（必需）、Mod Menu（可选软依赖）、jlayer 1.0.1（打包进 jar，用于 MP3） |
 | 构建 | Gradle + Fabric Loom 1.19，产出 `menumusic-<version>.jar` |
 
@@ -30,6 +30,7 @@
 | 2 | 「音乐选择」放进「选项…」，不占初始菜单位置；适配 Mod Menu | 放弃标题界面按钮，Mixin 进原版 `OptionsScreen` 网格；Mod Menu 走 `compileOnly` 软依赖 + 独立 entrypoint | 1.1.0 |
 | 3 | 默认不要快捷键（用户自己设）、Mod 菜单里写开发者 Rix、版本改 1.1.2 | `InputConstants.UNKNOWN.getValue()` 注册未绑定键；`authors: ["Rix"]`；双工程升版 | 1.1.2 |
 | 4 | 「加个循环播放列表之类的东西，再加点播放器该有的功能」 | 不自己造播放器，而是**搭在原版 `MusicManager` 上**：只维护队列与游标，播完检测交给 `SoundManager.isActive`；配合播放条、四种循环模式、收藏与最近播放 | 1.2.0 |
+| 5 | 「现在已经有了 26.4 的正式版了，兼容它」 | 改目标版本 + 升 Loom（1.19.6 解析不了 `3.4.3-mojang`）+ 实机跑通；顺手修了 26.4 下空格被聚焦按钮吞掉的问题 | 1.2.1 |
 
 第三轮三个改动都很小，但都要**实机验证**：默认键 -1 会不会被注册器拒绝、Mod Menu 到底读哪个字段显示作者、旧 `options.txt` 里的 M 会不会"复活"。
 
@@ -198,20 +199,20 @@ private GridLayout.RowHelper menumusic$captureRowHelper(GridLayout grid, int col
 
 ## 5. 26.3 与 26.4 的双工程
 
-26.4 预发布版改了若干客户端 API，直接一套源码编译不过。策略是**复制一份工程**（`menumusic264/`），只改必要的调用点，其余保持逐字节一致，方便对照 diff。
+26.4 改了若干客户端 API，直接一套源码编译不过。策略是**复制一份工程**（`menumusic264/`），只改必要的调用点，其余保持逐字节一致，方便对照 diff。26.4 正式版的 API 与 pre-1 一致，不需要再改代码，只是把 `minecraft_version` 从 `26.4-pre-1` 换成 `26.4`、Fabric API 升到 `0.169.3+26.4`。
 
-| 差异点 | 26.3 | 26.4-pre-1 |
+| 差异点 | 26.3 | 26.4 |
 | --- | --- | --- |
 | 界面渲染入口 | `extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick)` | `extractRenderState(GuiGraphicsExtractor g)`，鼠标坐标改用 `g.mouseX()/g.mouseY()` |
 | 数值裁剪 | `Mth.clamp(...)` | `Math.clamp(...)`（Java 25 标准库），删掉 `Mth` 导入 |
 | 声音事件容器 | `new WeighedSoundEvents(id, null)` | `new WeighedSoundEvents(null)`（单参） |
 | 控件显隐 | `widget.visible = flag`（public 字段） | `widget.setVisible(flag)`（字段变 protected） |
-| 依赖版本 | `minecraft_version=26.3`，Fabric API `0.166.2+26.3` | `26.4-pre-1`，Fabric API `0.167.1+26.4` |
-| `fabric.mod.json` 版本约束 | `~26.3` | `>=26.4-pre-1 <26.5` |
+| 依赖版本 | `minecraft_version=26.3`，Fabric API `0.166.2+26.3`，Loom `1.19-SNAPSHOT`（解析到 1.19.6） | `26.4`，Fabric API `0.169.3+26.4`，Loom `1.19.7` |
+| `fabric.mod.json` 版本约束 | `~26.3` | `>=26.4 <26.5` |
 
 维护建议：改功能先改 `menumusic/`，编译通过后把改动同步到 `menumusic264/`，再对这两个文件做一次 `diff` 确认只剩 API 签名差异：
 
-> 验证状态：1.2.0 的全部新功能都在 **26.3 实机**上跑通了（含游戏内存档内连续播放、暂停、切歌、循环模式、增删改列表）。26.4-pre-1 只做到**编译验证**——本次开发环境的 HTTPS 出口有问题，`36.json` 资源索引下载不下来（见第 7 节），跑不起 26.4 客户端。两边差异只有上表那几处 API 签名，属于机械替换。
+> 验证状态：两个版本都做了**实机验证**。26.3 覆盖 1.2.0 的全部功能（存档内连续播放、暂停、切歌、四种循环、增删改列表）。26.4 于 2026-12-11 补测：原版曲目播放与进度、自定义 WAV、列表 a→b 自动接续连续 8 轮（每轮 6 秒）、空格暂停、切歌、新建/加入列表全部通过，详见 `05-验证证据/验证清单.md`。两边差异只有上表那几处 API 签名。
 
 ```bash
 diff -r menumusic/src menumusic264/src
@@ -242,6 +243,10 @@ diff -r menumusic/src menumusic264/src
 | 17 | 26.4 编译报 `visible has protected access` | 26.4 把 `AbstractWidget.visible` 收成 protected 并加了 `setVisible` | 26.4 工程统一改成 `setVisible(...)`（26.3 没有该 setter，不能用同一份代码） |
 | 18 | 底部 6 个按钮文字被裁、互相压字 | 宽度写死成 `{58,68,68,68,72,44}`，「Set as current」实际要 86px | 改成按**最长文案**量宽度（`font.width(label) + 10`），只有超出窗口才等比压缩；页签宽度同理要把 `"> "` 前缀算进去 |
 | 19 | 播放条时间显示 `0:11 / 0:06` | 试听/单曲循环重放同一个 `SoundInstance`，id 不变，`observe()` 不会重置计时 | 显示时对总时长取模（暂停状态改为夹紧到总时长） |
+| 20 | 换 26.4 后编译报 `NumberFormatException: For input string: "3-mojang"` | Loom 1.19.6 的 `LibraryContext.supportsJava19OrLater` 把库版本按 `.` 切开逐段 `parseInt`，而 26.4 的 LWJGL 版本是 `3.4.3-mojang`，第三段不是数字 | 升到 **Loom 1.19.7**。1.20.1 要求 Gradle ≥ 9.9，本机 9.8.2 装不上，1.19.7 是刚好可用的版本 |
+| 21 | 26.4 启动报 `No Vulkan capable devices`，但 lavapipe 明明装着 | 26.4 的 renderpearl 默认**跳过 CPU 类型的 Vulkan 设备**（`isDeviceCpu`），lavapipe 正是 CPU 设备 | 无头测试加 `-Drenderpearl.vulkan.allowcpudevice=true`。真实玩家有独显/核显，不需要这个参数 |
+| 22 | 26.4 里按空格不暂停 | 26.4 的 `Screen.keyPressed` 先派发给聚焦控件；点过任意按钮后，空格被当成"激活该按钮"消费，我们的分支根本进不去 | 在 `super.keyPressed` 之前拦下空格（搜索框聚焦时除外，让空格正常输入） |
+| 23 | 26.4 首次 `runClient` 卡在 `:downloadAssets`，`36.json` 报 `BUFFER_UNDERFLOW with EOF` | 这台机器上 Java HttpClient 访问 piston-meta 的 TLS 传输被截断（curl 正常） | 用 curl 预取 `36.json` 放到 `~/.gradle/caches/fabric-loom/assets/indexes/`，版本 JSON 放到 `~/.gradle/caches/fabric-loom/26.4/mojang_minecraft_info.json`，Loom 检测到文件存在就跳过下载 |
 
 ---
 
@@ -250,10 +255,13 @@ diff -r menumusic/src menumusic264/src
 没有显示器也能完整验证 GUI，靠 Xvfb + 软件渲染 + 截图：
 
 ```bash
-Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +extension RANDR &
+Xvfb :99 -screen 0 1280x800x24 -ac +extension GLX +render -noreset &
 export DISPLAY=:99
 export LIBGL_ALWAYS_SOFTWARE=1
-export SDL_VIDEO_FORCE_EGL=1
+export MESA_GL_VERSION_OVERRIDE=4.6
+export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json
+# 26.4 的 Vulkan 后端默认拒绝 CPU 设备，无头环境必须放开：
+export JAVA_TOOL_OPTIONS="-Drenderpearl.vulkan.allowcpudevice=true"
 ./gradlew runClient
 ```
 
@@ -284,10 +292,12 @@ export JAVA_HOME=/root/jdk/jdk-25.0.5.1+2
 export PATH=$JAVA_HOME/bin:$PATH
 
 cd menumusic      && ./gradlew build   # 26.3
-cd menumusic264   && ./gradlew build   # 26.4-pre-1
+cd menumusic264   && ./gradlew build   # 26.4
 ```
 
-产物：`build/libs/menumusic-1.2.0.jar`，重命名为 `MenuMusic-1.2.0-mc26.3.jar` / `MenuMusic-1.2.0-mc26.4-pre1.jar`。
+产物：`build/libs/menumusic-1.2.1.jar`，重命名为 `MenuMusic-1.2.1-mc26.3.jar` / `MenuMusic-1.2.1-mc26.4.jar`。
+
+26.4 工程必须在 `gradle.properties` 里写 `loom_version=1.19.7`（或更高）；用 1.19.6 会因为 LWJGL 版本串 `3.4.3-mojang` 直接编译失败（见第 6 节第 20 条）。
 
 发布前检查清单：
 
@@ -325,4 +335,4 @@ cd menumusic264   && ./gradlew build   # 26.4-pre-1
 
 ---
 
-*文档随 1.2.0 发布包一同归档；如后续版本有改动，请在文末追加变更记录，不要覆盖历史结论。*
+*文档随 1.2.1 发布包一同归档；如后续版本有改动，请在文末追加变更记录，不要覆盖历史结论。*
