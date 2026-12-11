@@ -1,6 +1,6 @@
 # 开发记录与经验 · Melody Selector
 
-> 这份文档记录模组从 0 到 1.2.1 的完整过程：需求怎么变、架构怎么定、哪些坑踩过、怎么验证的。
+> 这份文档记录模组从 0 到 1.3.1 的完整过程：需求怎么变、架构怎么定、哪些坑踩过、怎么验证的。
 > 面向后续维护者（也可能是几个月后的自己）。所有结论都在 Minecraft 26.3 / 26.4 实机验证过（26.4 于 2026-12-11 补测）。
 
 ---
@@ -11,10 +11,10 @@
 | --- | --- |
 | 模组名 | Melody Selector（`melodyselector`） |
 | 作者 | Rix |
-| 当前版本 | 1.2.1 |
+| 当前版本 | 1.3.1 |
 | 目标环境 | Minecraft Java 26.3 / 26.4（正式版），Fabric Loader 0.20.1+，Java 25 |
 | 环境类型 | 纯客户端（`environment: client`），服务器无需安装 |
-| 代码量 | Java 约 4180 行（24 个文件）+ 93 条原版曲目资料 JSON（1116 行） |
+| 代码量 | Java 约 4510 行（24 个文件）+ 93 条原版曲目资料 JSON（1116 行） |
 | 核心依赖 | Fabric API（必需）、Mod Menu（可选软依赖）、jlayer 1.0.1（打包进 jar，用于 MP3） |
 | 构建 | Gradle + Fabric Loom 1.19，产出 `melodyselector-<version>.jar` |
 
@@ -195,6 +195,25 @@ private GridLayout.RowHelper melodyselector$captureRowHelper(GridLayout grid, in
 - **暂停**用 Mixin 在 `MusicManager.tick()` 的 `HEAD` 处 `cancel`：这样"当前曲目暂停"和"不再挑新歌"两件事同时成立，恢复时只需 `restart()`。
 - **进度条**不能用帧计数：`startedAt` 取"观察到这首变成当前曲"的时刻（每 tick 在 `observe()` 里比对 id），暂停时把秒数存进 `elapsedAtPause`。试听与单曲循环会重放同一个 `SoundInstance`，id 不变，所以显示时要对总时长取模，否则会看到 `0:11 / 0:06`。
 
+### 4.8 进度跳转与断点续播
+
+1.2.2 之前进度条是只读的，暂停后恢复也是从头播。要做"真跳转"，核心问题是：**原版 `MusicManager` 只会从 0 开始播放一个 `SoundEvent`**，没有 seek 接口。
+
+做法是给"这一次打开流"附加一个偏移：
+
+1. `PlaylistPlayer.seek(秒)` 记下 `baseOffset`，然后调用 `MelodySelector.restartAt(秒)`。
+2. `restartAt` 把偏移写进 `PENDING_SEEK`，键是 **`Sound.SOUND_LISTER.idToFile(track.soundLocation)`**，也就是引擎真正会来要的那个 `sounds/.../*.ogg` 标识符；随后 `restart()` 让原版重新起播。
+3. `SoundBufferLibraryMixin#getStream` 发现该标识符有偏移，就**接管这一次的流**：原版曲目从 `ResourceManager` 打开，自定义曲目走 `CustomAudio`，然后 `AudioStreams.skip(stream, 秒)` 按帧对齐地解码并丢弃到目标位置。
+4. 恢复播放时 `baseOffset` 已是目标秒数，`startedAt` 重置为当前时刻，进度条直接显示 `baseOffset + 已过时间`。
+
+几个不显然的点：
+
+- **键不能用音效事件 id**：`getStream` 收到的是 `minecraft:sounds/music/menu/beginning_2.ogg`，而 `Track.soundLocation` 存的是 `minecraft:music/menu/beginning_2`。不对齐就永远查不到偏移，表现是"界面跳了、声音没跳"。
+- **原版曲目平时不经过这个 Mixin**：只有 `melodyselector:` 命名空间才走自定义流。所以跳转时必须临时接管一次，否则原版 ogg 完全不受控。
+- **"响过没有"比"起了多久"可靠**：`syncNaturalEnd` 原先用"起播超过 2 秒"排除误判；加了跳转后，跳到 100 秒时这个条件立刻成立，会把"还没开始放"误判成"放完了"。改成记录 `audible`（真正被 `isActive` 确认过的那个 `SoundInstance`），只有当前实例 == `audible` 才允许判定结束。
+- **暂停位置要夹紧**：在结尾暂停再恢复，`elapsedAtPause` 可能正好等于总长，直接带偏移重开会立刻 EOF。恢复时夹到 `duration - 1s`，留出自然结束检测的窗口。
+- **重复播放要重置偏移**：试听循环、单曲循环会让同一个音效事件重新起播；`observe` 发现是"同一个 id 的新实例"且没有 seek 请求时，把 `baseOffset` 归零，否则进度会越滚越大。
+
 ---
 
 ## 5. 26.3 与 26.4 的双工程
@@ -330,9 +349,9 @@ cd melodyselector264   && ./gradlew build   # 26.4
 - 末影龙战斗音乐、终末之诗不替换（有意为之，保护演出）。
 - 资源包新增曲目只能按文件名推断标题，除非在 `vanilla_music.json` 里补条目。
 - 26.x 的音频引擎与 GUI 渲染管线与 1.21.1 及更早版本不兼容，若要做旧版本需单独分支。
-- 进度条只读：拖动跳转需要重开一条"从指定偏移开始"的 PCM 流（`CustomAudio` 目前只能从头解码），ogg 尤其麻烦。
+- 拖动跳转是顺序解码到目标点，ogg/mp3 跳很远有几秒等待；wav 几乎即时。
 - 可考虑：按生物群系/维度分别指定曲目、播放列表随机权重、淡入淡出时长可调、播放列表导入/导出（`.m3u`）。
 
 ---
 
-*文档随 1.2.1 发布包一同归档；如后续版本有改动，请在文末追加变更记录，不要覆盖历史结论。*
+*文档随 1.3.1 发布包一同归档；如后续版本有改动，请在文末追加变更记录，不要覆盖历史结论。*

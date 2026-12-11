@@ -99,6 +99,9 @@ public class MusicScreen extends Screen {
     private int volumeW;
     private int volumeH;
     private boolean draggingVolume;
+    private boolean draggingProgress;
+    /** 0..1 preview while the player drags the progress bar; -1 when idle. */
+    private double progressPreview = -1;
 
     public MusicScreen(Screen parent) {
         super(Component.translatable("melodyselector.title"));
@@ -895,15 +898,24 @@ public class MusicScreen extends Screen {
             }
         }
         double fraction = total > 0 ? Math.min(1.0, elapsed / total) : 0;
+        boolean seekable = total > 0 && (playing != null || PlaylistPlayer.paused());
+        if (this.draggingProgress && this.progressPreview >= 0) {
+            fraction = this.progressPreview;
+            if (total > 0) {
+                elapsed = total * fraction;
+            }
+        }
 
-        int barLeft = this.listX + 4;
-        int barRight = this.listX + this.listWidth - 4;
-        int barY = this.playerTop + 5;
+        int barLeft = this.progressLeft();
+        int barRight = this.progressRight();
+        int barY = this.progressY();
         graphics.fill(barLeft, barY, barRight, barY + 3, 0x33FFFFFF);
         int filled = barLeft + (int) ((barRight - barLeft) * fraction);
         if (filled > barLeft) {
             graphics.fill(barLeft, barY, filled, barY + 3, 0xFF45D68F);
-            graphics.fill(filled - 1, barY - 2, filled + 2, barY + 5, 0xFFBFF3D8);
+        }
+        if (seekable && filled >= barLeft) {
+            graphics.fill(filled - 2, barY - 2, filled + 2, barY + 5, 0xFFE6EAF2);
         }
 
         boolean active = PlaylistPlayer.active();
@@ -1212,6 +1224,14 @@ public class MusicScreen extends Screen {
                 this.volumeFromMouse(mouseX);
                 return true;
             }
+            if (this.currentDuration() > 0
+                    && (MelodySelector.playing(this.minecraft) != null || PlaylistPlayer.paused())
+                    && this.inBox(mouseX, mouseY, this.progressLeft(), this.progressY() - 4,
+                            this.progressRight() - this.progressLeft(), 11)) {
+                this.draggingProgress = true;
+                this.progressPreview = this.fractionAt(mouseX);
+                return true;
+            }
             return false;
         }
 
@@ -1268,16 +1288,54 @@ public class MusicScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         this.draggingVolume = false;
+        if (this.draggingProgress) {
+            double total = this.currentDuration();
+            double target = this.progressPreview;
+            this.draggingProgress = false;
+            this.progressPreview = -1;
+            if (total > 0 && target >= 0) {
+                PlaylistPlayer.seek(total * target);
+            }
+            return true;
+        }
         return super.mouseReleased(event);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (this.draggingProgress) {
+            this.progressPreview = this.fractionAt(event.x());
+            return true;
+        }
         if (this.draggingVolume) {
             this.volumeFromMouse(event.x());
             return true;
         }
         return super.mouseDragged(event, dragX, dragY);
+    }
+
+    private int progressLeft() {
+        return this.listX + 4;
+    }
+
+    private int progressRight() {
+        return this.listX + this.listWidth - 4;
+    }
+
+    private int progressY() {
+        return this.playerTop + 5;
+    }
+
+    private double fractionAt(double mouseX) {
+        double width = Math.max(1, this.progressRight() - this.progressLeft());
+        return Math.max(0.0, Math.min(1.0, (mouseX - this.progressLeft()) / width));
+    }
+
+    /** Length of the song the transport is currently showing, or -1 while unknown. */
+    private double currentDuration() {
+        Track playing = MelodySelector.playing(this.minecraft);
+        Track shown = playing != null ? playing : PlaylistPlayer.currentTrack();
+        return shown == null ? -1 : MelodySelector.durationOf(shown);
     }
 
     private void volumeFromMouse(double mouseX) {

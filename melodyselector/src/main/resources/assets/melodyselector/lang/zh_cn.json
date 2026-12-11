@@ -96,7 +96,7 @@
   "melodyselector.add.manual": "无法打开系统文件选择框，请手动粘贴路径",
   "melodyselector.add.hint.path": "粘贴路径后点击“导入路径”",
   "key.melodyselector.open": "打开音乐选择器",
-  "key.category.melodyselector.main": "菜单音乐",
+  "key.category.melodyselector.main": "Melody Selector",
   "melodyselector.tip.calculating": "计算中…",
   "melodyselector.options.button": "音乐选择…",
   "melodyselector.tab.playlist": "播放列表",

@@ -58,6 +58,7 @@ public final class MelodySelectorConfig {
     }
 
     public static MelodySelectorConfig load(Logger log) {
+        migrateLegacy(log);
         Path path = configPath();
         MelodySelectorConfig cfg = null;
         if (Files.isRegularFile(path)) {
@@ -75,6 +76,46 @@ public final class MelodySelectorConfig {
         }
         cfg.sanitize();
         return cfg;
+    }
+
+    /**
+     * One-time, non-destructive import of the pre-rename {@code menumusic}
+     * config and tracks folder. The old files are left untouched so a player can
+     * go back to an older jar without losing anything.
+     */
+    private static void migrateLegacy(Logger log) {
+        Path dir = FabricLoader.getInstance().getConfigDir();
+        Path legacyConfig = dir.resolve("menumusic.json");
+        if (!Files.exists(configPath()) && Files.isRegularFile(legacyConfig)) {
+            try {
+                Files.copy(legacyConfig, configPath());
+                log.info("[MelodySelector] Imported legacy config from menumusic.json");
+            } catch (IOException e) {
+                log.warn("[MelodySelector] Could not import legacy config", e);
+            }
+        }
+        Path legacyTracks = dir.resolve("menumusic").resolve("tracks");
+        if (!Files.isDirectory(legacyTracks)) {
+            return;
+        }
+        try {
+            Files.createDirectories(tracksDir());
+            int copied = 0;
+            try (var stream = Files.list(legacyTracks)) {
+                for (Path file : stream.toList()) {
+                    Path target = tracksDir().resolve(file.getFileName().toString());
+                    if (Files.isRegularFile(file) && !Files.exists(target)) {
+                        Files.copy(file, target);
+                        copied++;
+                    }
+                }
+            }
+            if (copied > 0) {
+                log.info("[MelodySelector] Imported {} track file(s) from the old folder", copied);
+            }
+        } catch (IOException e) {
+            log.warn("[MelodySelector] Could not import legacy tracks", e);
+        }
     }
 
     private void sanitize() {

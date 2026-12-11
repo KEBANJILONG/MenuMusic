@@ -4,6 +4,7 @@ import javazoom.jl.decoder.Bitstream;
 import javazoom.jl.decoder.Decoder;
 import javazoom.jl.decoder.Header;
 import javazoom.jl.decoder.SampleBuffer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.JOrbisAudioStream;
 import net.minecraft.resources.Identifier;
@@ -34,6 +35,30 @@ public final class CustomAudio {
 
     /** Resolves a synthetic {@code melodyselector:sounds/track/...} identifier back to a file. */
     public static AudioStream open(Identifier location) throws Exception {
+        return open(location, 0.0);
+    }
+
+    /**
+     * Opens whatever {@code location} points at when a seek was requested for it.
+     * Vanilla/resource-pack tracks normally stream through vanilla's own code, so
+     * seeking them means taking over this one stream and skipping inside it.
+     */
+    public static AudioStream openSeeked(Identifier location, double offsetSeconds) throws Exception {
+        CustomTrack entry = MelodySelector.config().findCustom(customName(location));
+        if (entry != null && entry.exists()) {
+            return open(location, offsetSeconds);
+        }
+        var input = Minecraft.getInstance().getResourceManager().open(location);
+        AudioStream stream = new JOrbisAudioStream(input);
+        try {
+            return AudioStreams.skip(stream, offsetSeconds);
+        } catch (Exception e) {
+            stream.close();
+            throw e;
+        }
+    }
+
+    private static String customName(Identifier location) {
         String path = location.getPath();
         String name = path.substring(path.lastIndexOf('/') + 1);
         if (name.endsWith(".ogg")) {
@@ -42,18 +67,34 @@ public final class CustomAudio {
         if (name.startsWith("custom_")) {
             name = name.substring("custom_".length());
         }
+        return name;
+    }
+
+    /**
+     * Opens the file behind a synthetic identifier, optionally skipping
+     * {@code offsetSeconds} of audio. Skipping decodes and discards, so it costs
+     * roughly one decode pass over the skipped part.
+     */
+    public static AudioStream open(Identifier location, double offsetSeconds) throws Exception {
+        String name = customName(location);
         CustomTrack entry = MelodySelector.config().findCustom(name);
         if (entry == null || !entry.exists()) {
             throw new IOException("Unknown custom track: " + name);
         }
         Path file = entry.path();
         String ext = TrackCatalog.extension(file.getFileName().toString());
-        return switch (ext) {
+        AudioStream stream = switch (ext) {
             case "ogg" -> new JOrbisAudioStream(Files.newInputStream(file));
             case "wav" -> new WavStream(file);
             case "mp3" -> new Mp3Stream(file);
             default -> throw new IOException("Unsupported format: " + ext);
         };
+        try {
+            return AudioStreams.skip(stream, offsetSeconds);
+        } catch (Exception e) {
+            stream.close();
+            throw e;
+        }
     }
 
     /** Decodes a file completely once to learn its exact length. */

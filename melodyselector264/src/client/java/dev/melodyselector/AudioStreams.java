@@ -1,5 +1,9 @@
 package dev.melodyselector;
 
+import net.minecraft.client.sounds.AudioStream;
+
+import javax.sound.sampled.AudioFormat;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 
 /**
@@ -46,5 +50,40 @@ public final class AudioStreams {
         copy.put(source.duplicate());
         copy.flip();
         return copy;
+    }
+
+    /**
+     * Seeks by decoding and discarding {@code seconds} worth of PCM. The formats
+     * we support (ogg / wav / mp3) have no cheap random access through the
+     * vanilla {@link AudioStream} interface, so this is a linear scan; it runs on
+     * the sound-library IO thread, never on the game thread.
+     *
+     * <p>Reads are frame aligned and never ask for more than what is still
+     * missing, so seeking lands on the exact sample instead of overshooting by a
+     * buffer.
+     */
+    public static AudioStream skip(AudioStream stream, double seconds) throws IOException {
+        if (stream == null || seconds <= 0.02) {
+            return stream;
+        }
+        AudioFormat format = stream.getFormat();
+        int frame = Math.max(1, format.getFrameSize());
+        double rate = format.getSampleRate() > 0 ? format.getSampleRate() : 44100.0;
+        long remaining = (long) Math.ceil(seconds * rate) * frame;
+        MelodySelector.LOG.info("[MelodySelector] Seeking {}s into stream ({} bytes)",
+                String.format(java.util.Locale.ROOT, "%.1f", seconds), remaining);
+        while (remaining > 0) {
+            int want = (int) Math.min(65536L, remaining);
+            want -= want % frame;
+            if (want <= 0) {
+                want = frame;
+            }
+            ByteBuffer chunk = stream.read(want);
+            if (chunk == null || !chunk.hasRemaining()) {
+                break;
+            }
+            remaining -= chunk.remaining();
+        }
+        return stream;
     }
 }

@@ -49,6 +49,8 @@ public final class MelodySelector {
     private static int catalogVersion;
     private static final Map<String, Double> DURATIONS = new ConcurrentHashMap<>();
     private static final Set<String> DURATION_PENDING = ConcurrentHashMap.newKeySet();
+    /** One-shot "start this event at N seconds" requests, consumed by the stream factory. */
+    private static final Map<Identifier, Double> PENDING_SEEK = new ConcurrentHashMap<>();
 
     private MelodySelector() {
     }
@@ -225,6 +227,47 @@ public final class MelodySelector {
         manager.stopPlaying();
         ((MusicManagerAccessor) manager).setMelodySelectorNextSongDelay(0);
         PlaylistPlayer.onRestart();
+    }
+
+    /**
+     * Restarts the current track at {@code seconds} instead of at the beginning.
+     * The offset is attached to the synthetic sound event and picked up by
+     * {@code SoundBufferLibraryMixin} when the engine opens the PCM stream.
+     */
+    public static void restartAt(double seconds) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Track source = playbackSource(minecraft);
+        if (source != null && seconds > 0.05) {
+            // The stream factory is asked for the *file* location (prefixed and
+            // with .ogg), which is not the same identifier we store on the track.
+            PENDING_SEEK.put(Sound.SOUND_LISTER.idToFile(source.soundLocation), seconds);
+        }
+        restart();
+    }
+
+    /** Looks up an offset request without consuming it. */
+    public static @Nullable Double pendingSeek(Identifier location) {
+        return PENDING_SEEK.get(location);
+    }
+
+    /** Consumes the offset request for an event, if any. Called on the sound IO thread. */
+    public static double takePendingSeek(Identifier location) {
+        Double value = PENDING_SEEK.remove(location);
+        return value == null ? 0.0 : value;
+    }
+
+    /** The track that a seek would apply to: what is audible, else what is queued. */
+    private static @Nullable Track playbackSource(Minecraft minecraft) {
+        if (minecraft != null) {
+            Track audible = playing(minecraft);
+            if (audible != null) {
+                return audible;
+            }
+        }
+        if (preview != null) {
+            return preview;
+        }
+        return PlaylistPlayer.currentTrack();
     }
 
     /** Stops the current song without scheduling a new one (used by pause). */

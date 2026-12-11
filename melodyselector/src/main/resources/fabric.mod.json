@@ -4,17 +4,26 @@
   "version": "${version}",
   "name": "Melody Selector",
   "description": "Pick any vanilla or custom track for the main menu and in-game music, with playlists, a built-in player and rich metadata tooltips.",
-  "authors": ["Rix"],
+  "authors": [
+    "Rix"
+  ],
   "contributors": [],
   "license": "MIT",
   "icon": "assets/melodyselector/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.melodyselector.MelodySelectorClient"],
-    "modmenu": ["dev.melodyselector.compat.ModMenuIntegration"]
+    "client": [
+      "dev.melodyselector.MelodySelectorClient"
+    ],
+    "modmenu": [
+      "dev.melodyselector.compat.ModMenuIntegration"
+    ]
   },
   "mixins": [
-    {"config": "melodyselector.client.mixins.json", "environment": "client"}
+    {
+      "config": "melodyselector.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "suggests": {
     "modmenu": ">=21.0.0"
@@ -24,5 +33,8 @@
     "minecraft": "${minecraft}",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "breaks": {
+    "menumusic": "*"
   }
 }

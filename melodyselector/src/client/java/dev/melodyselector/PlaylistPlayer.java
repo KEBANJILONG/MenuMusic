@@ -64,6 +64,13 @@ public final class PlaylistPlayer {
 
     /** The track the sound engine is actually playing, as observed last tick. */
     private static Track observed;
+    private static SoundInstance observedInstance;
+    /** The instance we have actually seen active; guards natural-end detection. */
+    private static SoundInstance audible;
+    /** Seconds into the current stream that playback started at (seeks, resumes). */
+    private static double baseOffset;
+    /** The next observed instance is a seek of the same song, keep baseOffset. */
+    private static boolean expectOffset;
     private static long startedAt;
     private static long elapsedAtPause;
 
@@ -156,9 +163,7 @@ public final class PlaylistPlayer {
         index = normalize(0, 1);
         HISTORY.clear();
         finished = index < 0;
-        observed = null;
-        startedAt = 0;
-        elapsedAtPause = 0;
+        resetPosition();
         MelodySelector.LOG.info("[MelodySelector] Playlist '{}' loaded with {} entries", playlistId, QUEUE.size());
     }
 
@@ -196,12 +201,14 @@ public final class PlaylistPlayer {
     public static void next() {
         paused = false;
         finished = false;
+        resetPosition();
         advance(1, false);
     }
 
     public static void previous() {
         paused = false;
         finished = false;
+        resetPosition();
         advance(-1, false);
     }
 
@@ -215,6 +222,7 @@ public final class PlaylistPlayer {
         if (target >= 0) {
             HISTORY.push(index);
             index = target;
+            resetPosition();
             MelodySelector.restart();
         }
     }
@@ -222,18 +230,66 @@ public final class PlaylistPlayer {
     /** Play/pause button: pauses what is audible, or resumes/starts the current entry. */
     public static void togglePlayback() {
         if (paused) {
-            paused = false;
-            MelodySelector.restart();
+            resume();
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft != null && MelodySelector.playing(minecraft) != null) {
             elapsedAtPause = (long) progressSeconds();
+            baseOffset = elapsedAtPause;
             paused = true;
             MelodySelector.stopNow();
             return;
         }
         MelodySelector.restart();
+    }
+
+    /** Resumes from the exact position the pause happened at. */
+    private static void resume() {
+        paused = false;
+        double target = elapsedAtPause;
+        Track track = MelodySelector.playing(Minecraft.getInstance());
+        if (track == null) {
+            track = MelodySelector.preview() != null ? MelodySelector.preview() : currentTrack();
+        }
+        if (track != null) {
+            double duration = track.duration > 0 ? track.duration : MelodySelector.durationOf(track);
+            if (duration > 0) {
+                target = Math.min(target, Math.max(0.0, duration - 1.0));
+            }
+        }
+        baseOffset = target;
+        elapsedAtPause = (long) target;
+        expectOffset = true;
+        MelodySelector.restartAt(baseOffset);
+        startedAt = System.currentTimeMillis();
+    }
+
+    /**
+     * Jumps to {@code seconds} in the current song. While paused this only moves
+     * the stored position; resuming will start the stream there.
+     */
+    public static void seek(double seconds) {
+        Track track = MelodySelector.playing(Minecraft.getInstance());
+        if (track == null) {
+            track = MelodySelector.preview() != null ? MelodySelector.preview() : currentTrack();
+        }
+        if (track == null) {
+            return;
+        }
+        double duration = track.duration > 0 ? track.duration : MelodySelector.durationOf(track);
+        double target = Math.max(0.0, seconds);
+        if (duration > 0) {
+            target = Math.min(target, Math.max(0.0, duration - 1.0));
+        }
+        baseOffset = target;
+        elapsedAtPause = (long) target;
+        if (paused) {
+            return;
+        }
+        expectOffset = true;
+        MelodySelector.restartAt(target);
+        startedAt = System.currentTimeMillis();
     }
 
     private static void advance(int direction, boolean fromEnd) {
@@ -334,8 +390,13 @@ public final class PlaylistPlayer {
         if (minecraft.getSoundManager().isActive(current)) {
             return;
         }
+        if (current != audible) {
+            // Never heard this instance yet (still decoding after a seek, or just
+            // handed to the engine); it cannot have finished.
+            return;
+        }
         long played = startedAt == 0 ? 0 : System.currentTimeMillis() - startedAt;
-        if (played < 2000L) {
+        if (played < 400L) {
             // Just started and not registered by the engine yet, or restarted by hand.
             return;
         }
@@ -362,18 +423,44 @@ public final class PlaylistPlayer {
         if (actual == null) {
             return;
         }
-        if (observed == null || !observed.id.equals(actual.id)) {
-            observed = actual;
-            startedAt = System.currentTimeMillis();
+        boolean newTrack = observed == null || !observed.id.equals(actual.id);
+        boolean newInstance = current != observedInstance;
+        if (newTrack) {
+            baseOffset = 0;
             elapsedAtPause = 0;
             finished = false;
             MelodySelector.rememberRecent(actual);
         }
+        if (newInstance) {
+            // A fresh instance without an explicit seek means the song restarted
+            // from the top (preview loop, repeat-one, vanilla replay).
+            if (!newTrack && !expectOffset) {
+                baseOffset = 0;
+            }
+            expectOffset = false;
+            startedAt = System.currentTimeMillis();
+        }
+        if (minecraft.getSoundManager().isActive(current)) {
+            audible = current;
+        }
+        observed = actual;
+        observedInstance = current;
     }
 
     /** The music manager was asked to swap songs; forget the observation. */
     public static void onRestart() {
+        observedInstance = null;
+        audible = null;
+        startedAt = 0;
+    }
+
+    private static void resetPosition() {
+        baseOffset = 0;
+        elapsedAtPause = 0;
+        expectOffset = false;
         observed = null;
+        observedInstance = null;
+        audible = null;
         startedAt = 0;
     }
 
@@ -384,10 +471,10 @@ public final class PlaylistPlayer {
         if (paused) {
             return elapsedAtPause;
         }
-        if (observed == null || startedAt == 0) {
-            return 0;
+        if (startedAt == 0) {
+            return baseOffset;
         }
-        return (System.currentTimeMillis() - startedAt) / 1000.0;
+        return baseOffset + (System.currentTimeMillis() - startedAt) / 1000.0;
     }
 
     public static double progressFraction(double duration) {
