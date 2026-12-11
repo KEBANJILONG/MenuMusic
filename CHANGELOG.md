@@ -1,4 +1,26 @@
-# 变更记录：1.1.2 → 1.2.1
+# 变更记录：1.1.2 → 1.3.0
+
+## 1.3.0（2026-12-11）：更名 Melody Selector
+
+Modrinth 上已存在同名项目 `menumusic`（作者 nothub），为避免混淆，本项目全面更名。
+
+| 项目 | 旧 | 新 |
+| --- | --- | --- |
+| 显示名 | Menu Music Selector | **Melody Selector** |
+| modid | `menumusic` | **`melodyselector`** |
+| Maven group / 包名 | `dev.menumusic` | **`dev.melodyselector`** |
+| 资源命名空间 | `assets/menumusic` | **`assets/melodyselector`** |
+| 翻译键前缀 | `menumusic.*` | **`melodyselector.*`** |
+| 配置目录 | `config/menumusic/` | **`config/melodyselector/`** |
+| 配置文件名 | `menumusic.json` | **`melodyselector.json`** |
+| 子工程目录 | `menumusic/` `menumusic264/` | **`melodyselector/`** **`melodyselector264/`** |
+| 产物 | `MelodySelector-1.2.1-mcXX.jar` | **`MelodySelector-1.3.0-mcXX.jar`** |
+
+**迁移**：升级时把 `config/menumusic/` 重命名为 `config/melodyselector/`（`menumusic.json` 同理），已导入曲目与播放列表即可沿用。旧 jar 与新 jar **不要同时放入 `mods/`**，否则两个 modid 会同时加载并争夺 `MusicManager` 注入点。
+
+**其他**：玩法、界面、功能与 1.2.1 完全一致，仅改名；两个 Minecraft 目标版本（26.3 / 26.4）均已重新打包。
+
+---
 
 ## 1.2.1（2026-12-11）：适配 Minecraft 26.4 正式版
 
@@ -98,9 +120,9 @@
 
 | 文件 | 变更 |
 | --- | --- |
-| `MenuMusic.java` | `overrideSituational` 重写：试听 > 暂停 > 菜单绑定 > 单曲；新增 `syncNaturalEnd` 调用、`registerAndWrap`、`stopNow`、`tick`；`removeCustom` 同步清理所有列表 |
-| `MenuMusicConfig.java` | 新增 5 个字段与列表 CRUD、收藏、绑定判定、`sanitize` |
-| `MenuMusicClient.java` | 3 个未绑定键位（播放/上一首/下一首）+ tick 驱动 |
+| `MelodySelector.java` | `overrideSituational` 重写：试听 > 暂停 > 菜单绑定 > 单曲；新增 `syncNaturalEnd` 调用、`registerAndWrap`、`stopNow`、`tick`；`removeCustom` 同步清理所有列表 |
+| `MelodySelectorConfig.java` | 新增 5 个字段与列表 CRUD、收藏、绑定判定、`sanitize` |
+| `MelodySelectorClient.java` | 3 个未绑定键位（播放/上一首/下一首）+ tick 驱动 |
 | `gui/MusicScreen.java` | 584 → 1342 行，三页签 + 播放条 + 列表编辑 |
 | `CustomAudio.java` | WAV/MP3 解码输出改直接缓冲；去掉 `Arrays` 依赖 |
 | `TrackCatalog.java` | 曲库重建日志降为 DEBUG，避免导入时刷屏 |

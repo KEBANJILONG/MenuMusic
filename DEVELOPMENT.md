@@ -1,4 +1,4 @@
-# 开发记录与经验 · Menu Music Selector
+# 开发记录与经验 · Melody Selector
 
 > 这份文档记录模组从 0 到 1.2.1 的完整过程：需求怎么变、架构怎么定、哪些坑踩过、怎么验证的。
 > 面向后续维护者（也可能是几个月后的自己）。所有结论都在 Minecraft 26.3 / 26.4 实机验证过（26.4 于 2026-12-11 补测）。
@@ -9,14 +9,14 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 模组名 | Menu Music Selector（`menumusic`） |
+| 模组名 | Melody Selector（`melodyselector`） |
 | 作者 | Rix |
 | 当前版本 | 1.2.1 |
 | 目标环境 | Minecraft Java 26.3 / 26.4（正式版），Fabric Loader 0.20.1+，Java 25 |
 | 环境类型 | 纯客户端（`environment: client`），服务器无需安装 |
 | 代码量 | Java 约 4180 行（24 个文件）+ 93 条原版曲目资料 JSON（1116 行） |
 | 核心依赖 | Fabric API（必需）、Mod Menu（可选软依赖）、jlayer 1.0.1（打包进 jar，用于 MP3） |
-| 构建 | Gradle + Fabric Loom 1.19，产出 `menumusic-<version>.jar` |
+| 构建 | Gradle + Fabric Loom 1.19，产出 `melodyselector-<version>.jar` |
 
 功能一句话：把主菜单和游戏内的背景音乐替换成任意一首歌——原版自带、资源包/其它模组提供的，或玩家自己导入的 ogg / wav / mp3，并在悬停时显示这首曲子的完整资料。
 
@@ -42,9 +42,9 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `MenuMusic.java` | 中枢：配置、曲目索引、合成 `SoundEvent`、决定"现在该放哪首"、试听/重启 |
-| `MenuMusicClient.java` | 入口：注册按键分类与键位、每 tick 引导初始化、处理快捷键 |
-| `MenuMusicConfig.java` | `config/menumusic.json` 读写，字段含双页签选择、开关、自定义曲目列表 |
+| `MelodySelector.java` | 中枢：配置、曲目索引、合成 `SoundEvent`、决定"现在该放哪首"、试听/重启 |
+| `MelodySelectorClient.java` | 入口：注册按键分类与键位、每 tick 引导初始化、处理快捷键 |
+| `MelodySelectorConfig.java` | `config/melodyselector.json` 读写，字段含双页签选择、开关、自定义曲目列表 |
 | `TrackCatalog.java` | 扫描 `sounds/music/**` 与 `sounds/records/**`（含资源包/其它模组），合并自定义曲目 |
 | `Track.java` | 统一曲目模型（标题、作者、分类、来源、时长、事件 ID、资料字段） |
 | `VanillaMeta.java` | 读取内置 `vanilla_music.json`，给原版曲目补资料 |
@@ -54,7 +54,7 @@
 | `gui/MusicScreen.java` | 主界面：双页签、搜索、滚动列表、试听、应用、自绘资料卡 |
 | `gui/AddMusicScreen.java` | 导入界面：路径输入、文件选择框、扫描 `tracks/` 文件夹 |
 | `mixin/MinecraftMixin.java` | 在 `getSituationalMusic` 返回处替换原版选曲 |
-| `mixin/SoundBufferLibraryMixin.java` | 拦截 `getStream`，为 `menumusic:` 路径提供自建音频流 |
+| `mixin/SoundBufferLibraryMixin.java` | 拦截 `getStream`，为 `melodyselector:` 路径提供自建音频流 |
 | `mixin/SoundManagerAccessor.java` | 拿到 `SoundManager.registry` 写权限 |
 | `mixin/MusicManagerAccessor.java` | 读当前曲目、把 `nextSongDelay` 清零以立即切歌 |
 | `mixin/MusicManagerMixin.java` | 让"正在播放"提示显示歌名而不是原始 key |
@@ -65,15 +65,15 @@
 
 ```
 玩家点「应用」
-   └─ MenuMusicConfig 写入 config/menumusic.json（menuTrack / gameTrack）
-        └─ MenuMusic.restart()：MusicManager.stopPlaying() + nextSongDelay = 0
+   └─ MelodySelectorConfig 写入 config/melodyselector.json（menuTrack / gameTrack）
+        └─ MelodySelector.restart()：MusicManager.stopPlaying() + nextSongDelay = 0
              └─ 原版下一 tick 调 Minecraft.getSituationalMusic()
                   └─ MinecraftMixin 在 RETURN 处拦截
                        ├─ 主菜单：vanilla == Musics.MENU 且开启 → 换成我们的 Music
                        ├─ 游戏内：排除 END_BOSS / CREDITS / 有背景音乐的界面
                        └─ 返回 new Music(Holder.direct(合成 SoundEvent), 0, 0, true)
                             └─ SoundManager 查 registry 找到 WeighedSoundEvents（启动时注入）
-                                 └─ SoundBufferLibrary.getStream("menumusic:sounds/track/custom_xxx")
+                                 └─ SoundBufferLibrary.getStream("melodyselector:sounds/track/custom_xxx")
                                       └─ SoundBufferLibraryMixin 拦截 → CustomAudio.open()
                                            ├─ .ogg → JOrbisAudioStream（复用原版解码器）
                                            ├─ .wav → javax.sound 转 16bit PCM
@@ -89,7 +89,7 @@
 ### 4.1 合成一首"不存在"的歌
 
 ```java
-SoundEvent event = SoundEvent.createVariableRangeEvent(track.soundEventId); // menumusic:sounds/track/xxx
+SoundEvent event = SoundEvent.createVariableRangeEvent(track.soundEventId); // melodyselector:sounds/track/xxx
 Music music = new Music(Holder.direct(event), 0, 0, true);                   // 0 延迟、0 淡出、替换
 ```
 
@@ -119,7 +119,7 @@ registry.put(track.soundEventId, events);
 
 ### 4.3 什么时候替换（也什么时候不替换）
 
-`MenuMusic.overrideSituational` 的判定顺序：
+`MelodySelector.overrideSituational` 的判定顺序：
 
 1. 有试听曲目 → 直接返回试听曲（优先级最高，不写入配置）
 2. 不在世界里（标题界面）→ 仅当 `vanilla == Musics.MENU` 且开启主菜单替换
@@ -137,7 +137,7 @@ registry.put(track.soundEventId, events);
 // 1) 截获 RowHelper
 @Redirect(method = "init", at = @At(value = "INVOKE",
     target = "Lnet/minecraft/client/gui/layouts/GridLayout;createRowHelper(I)..."))
-private GridLayout.RowHelper menumusic$captureRowHelper(GridLayout grid, int columns) { ... }
+private GridLayout.RowHelper melodyselector$captureRowHelper(GridLayout grid, int columns) { ... }
 
 // 2) 在第二次 addChild 之后插入（0=自定义皮肤，1=音乐和声音）
 @Inject(method = "init", at = @At(value = "INVOKE",
@@ -149,7 +149,7 @@ private GridLayout.RowHelper menumusic$captureRowHelper(GridLayout grid, int col
 ### 4.5 Mod Menu：软依赖的正确姿势
 
 ```json
-"entrypoints": { "modmenu": ["dev.menumusic.compat.ModMenuIntegration"] },
+"entrypoints": { "modmenu": ["dev.melodyselector.compat.ModMenuIntegration"] },
 "suggests": { "modmenu": ">=21.0.0" }
 ```
 
@@ -184,7 +184,7 @@ private GridLayout.RowHelper menumusic$captureRowHelper(GridLayout grid, int col
 具体做法：
 
 1. `PlaylistPlayer` 持有 `QUEUE`（曲目 id 列表）、`index`、`RepeatMode`、`paused/finished`。
-2. `MenuMusic.overrideSituational()` 在返回 `Music` 之前调用 `PlaylistPlayer.syncNaturalEnd(mc)`：若 `currentMusic` 是本模组的实例、且 `soundManager.isActive(currentMusic)` 已经为 false、且这首已经放了 2 秒以上（排除刚起播还没注册进引擎的瞬间），就认定"放完了"，`index++`。
+2. `MelodySelector.overrideSituational()` 在返回 `Music` 之前调用 `PlaylistPlayer.syncNaturalEnd(mc)`：若 `currentMusic` 是本模组的实例、且 `soundManager.isActive(currentMusic)` 已经为 false、且这首已经放了 2 秒以上（排除刚起播还没注册进引擎的瞬间），就认定"放完了"，`index++`。
 3. 紧接着 `serve(playlistId)` 返回**新的** `currentTrack()`，`MusicManager` 发现 `canReplace(music)` 为真（音效 id 变了），自己 `stop()` 旧的、`startPlaying()` 新的。
 4. 于是"下一首"永远由原版帮我切，`nextSongDelay`、淡入淡出、暂停、切维度停止统统不用管。
 
@@ -199,7 +199,7 @@ private GridLayout.RowHelper menumusic$captureRowHelper(GridLayout grid, int col
 
 ## 5. 26.3 与 26.4 的双工程
 
-26.4 改了若干客户端 API，直接一套源码编译不过。策略是**复制一份工程**（`menumusic264/`），只改必要的调用点，其余保持逐字节一致，方便对照 diff。26.4 正式版的 API 与 pre-1 一致，不需要再改代码，只是把 `minecraft_version` 从 `26.4-pre-1` 换成 `26.4`、Fabric API 升到 `0.169.3+26.4`。
+26.4 改了若干客户端 API，直接一套源码编译不过。策略是**复制一份工程**（`melodyselector264/`），只改必要的调用点，其余保持逐字节一致，方便对照 diff。26.4 正式版的 API 与 pre-1 一致，不需要再改代码，只是把 `minecraft_version` 从 `26.4-pre-1` 换成 `26.4`、Fabric API 升到 `0.169.3+26.4`。
 
 | 差异点 | 26.3 | 26.4 |
 | --- | --- | --- |
@@ -210,12 +210,12 @@ private GridLayout.RowHelper menumusic$captureRowHelper(GridLayout grid, int col
 | 依赖版本 | `minecraft_version=26.3`，Fabric API `0.166.2+26.3`，Loom `1.19-SNAPSHOT`（解析到 1.19.6） | `26.4`，Fabric API `0.169.3+26.4`，Loom `1.19.7` |
 | `fabric.mod.json` 版本约束 | `~26.3` | `>=26.4 <26.5` |
 
-维护建议：改功能先改 `menumusic/`，编译通过后把改动同步到 `menumusic264/`，再对这两个文件做一次 `diff` 确认只剩 API 签名差异：
+维护建议：改功能先改 `melodyselector/`，编译通过后把改动同步到 `melodyselector264/`，再对这两个文件做一次 `diff` 确认只剩 API 签名差异：
 
 > 验证状态：两个版本都做了**实机验证**。26.3 覆盖 1.2.0 的全部功能（存档内连续播放、暂停、切歌、四种循环、增删改列表）。26.4 于 2026-12-11 补测：原版曲目播放与进度、自定义 WAV、列表 a→b 自动接续连续 8 轮（每轮 6 秒）、空格暂停、切歌、新建/加入列表全部通过，详见 `05-验证证据/验证清单.md`。两边差异只有上表那几处 API 签名。
 
 ```bash
-diff -r menumusic/src menumusic264/src
+diff -r melodyselector/src melodyselector264/src
 ```
 
 ---
@@ -281,7 +281,7 @@ grep "Opening music selector from Mod Menu" logs/latest.log
 grep "Sound engine started" logs/latest.log
 ```
 
-`run/mods/` 里放 `modmenu-21.0.1.jar` 就能测配置入口；测试完记得把 `options.txt` 里 `key_key.menumusic.open` 删掉，才能验证"全新安装默认未绑定"。
+`run/mods/` 里放 `modmenu-21.0.1.jar` 就能测配置入口；测试完记得把 `options.txt` 里 `key_key.melodyselector.open` 删掉，才能验证"全新安装默认未绑定"。
 
 ---
 
@@ -291,11 +291,11 @@ grep "Sound engine started" logs/latest.log
 export JAVA_HOME=/root/jdk/jdk-25.0.5.1+2
 export PATH=$JAVA_HOME/bin:$PATH
 
-cd menumusic      && ./gradlew build   # 26.3
-cd menumusic264   && ./gradlew build   # 26.4
+cd melodyselector      && ./gradlew build   # 26.3
+cd melodyselector264   && ./gradlew build   # 26.4
 ```
 
-产物：`build/libs/menumusic-1.2.1.jar`，重命名为 `MenuMusic-1.2.1-mc26.3.jar` / `MenuMusic-1.2.1-mc26.4.jar`。
+产物：`build/libs/melodyselector-1.2.1.jar`，重命名为 `MelodySelector-1.2.1-mc26.3.jar` / `MelodySelector-1.2.1-mc26.4.jar`。
 
 26.4 工程必须在 `gradle.properties` 里写 `loom_version=1.19.7`（或更高）；用 1.19.6 会因为 LWJGL 版本串 `3.4.3-mojang` 直接编译失败（见第 6 节第 20 条）。
 
