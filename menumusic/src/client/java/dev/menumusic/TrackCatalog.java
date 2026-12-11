@@ -68,7 +68,8 @@ public final class TrackCatalog {
                 .thenComparing(t -> t.title.toLowerCase(java.util.Locale.ROOT)));
 
         cached = tracks;
-        MenuMusic.LOG.info("[MenuMusic] Catalog rebuilt: {} vanilla/resourcepack tracks, {} custom",
+        // DEBUG on purpose: this runs once per imported file while probing.
+        MenuMusic.LOG.debug("[MenuMusic] Catalog rebuilt: {} vanilla/resourcepack tracks, {} custom",
                 tracks.stream().filter(t -> !t.custom).count(),
                 tracks.stream().filter(t -> t.custom).count());
     }

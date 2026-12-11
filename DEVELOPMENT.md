@@ -1,6 +1,6 @@
 # 开发记录与经验 · Menu Music Selector
 
-> 这份文档记录模组从 0 到 1.1.2 的完整过程：需求怎么变、架构怎么定、哪些坑踩过、怎么验证的。
+> 这份文档记录模组从 0 到 1.2.0 的完整过程：需求怎么变、架构怎么定、哪些坑踩过、怎么验证的。
 > 面向后续维护者（也可能是几个月后的自己）。所有结论都在 Minecraft 26.3 / 26.4-pre-1 实机验证过。
 
 ---
@@ -11,10 +11,10 @@
 | --- | --- |
 | 模组名 | Menu Music Selector（`menumusic`） |
 | 作者 | Rix |
-| 当前版本 | 1.1.2 |
+| 当前版本 | 1.2.0 |
 | 目标环境 | Minecraft Java 26.3 / 26.4-pre-1，Fabric Loader 0.20.1+，Java 25 |
 | 环境类型 | 纯客户端（`environment: client`），服务器无需安装 |
-| 代码量 | Java 约 2460 行（19 个文件）+ 93 条原版曲目资料 JSON（1116 行） |
+| 代码量 | Java 约 4170 行（24 个文件）+ 93 条原版曲目资料 JSON（1116 行） |
 | 核心依赖 | Fabric API（必需）、Mod Menu（可选软依赖）、jlayer 1.0.1（打包进 jar，用于 MP3） |
 | 构建 | Gradle + Fabric Loom 1.19，产出 `menumusic-<version>.jar` |
 
@@ -29,6 +29,7 @@
 | 1 | 可选主菜单音乐、可自己加音乐、可选游戏内所有已有音乐、悬停显示详细资料（官方/个人添加时间、官方版本、原始用途） | 做「全量曲目列表 + 双页签 + 资料卡」；元数据不靠猜，内置 93 条原版曲目 JSON | 1.0.0 |
 | 2 | 「音乐选择」放进「选项…」，不占初始菜单位置；适配 Mod Menu | 放弃标题界面按钮，Mixin 进原版 `OptionsScreen` 网格；Mod Menu 走 `compileOnly` 软依赖 + 独立 entrypoint | 1.1.0 |
 | 3 | 默认不要快捷键（用户自己设）、Mod 菜单里写开发者 Rix、版本改 1.1.2 | `InputConstants.UNKNOWN.getValue()` 注册未绑定键；`authors: ["Rix"]`；双工程升版 | 1.1.2 |
+| 4 | 「加个循环播放列表之类的东西，再加点播放器该有的功能」 | 不自己造播放器，而是**搭在原版 `MusicManager` 上**：只维护队列与游标，播完检测交给 `SoundManager.isActive`；配合播放条、四种循环模式、收藏与最近播放 | 1.2.0 |
 
 第三轮三个改动都很小，但都要**实机验证**：默认键 -1 会不会被注册器拒绝、Mod Menu 到底读哪个字段显示作者、旧 `options.txt` 里的 M 会不会"复活"。
 
@@ -169,6 +170,30 @@ private GridLayout.RowHelper menumusic$captureRowHelper(GridLayout grid, int col
 
 `vanilla_music.json` 是手工整理的 93 条原版曲目：`key`（`music/game/sweden` 这种去掉前缀的路径）→ 标题、中文名、作者、版本、加入时间、用途。资源包/其它模组的曲子没有资料，就只用文件名推断标题，并在卡片里标注"来源：资源包/模组"。
 
+### 4.7 播放列表：怎么在"原版音乐管理器"上叠一层队列
+
+难点在于原版没有"歌放完了"的回调：`MusicManager.tick()` 只在 `currentMusic` 失效时把它置空，然后按 `nextSongDelay` 决定何时挑下一首。想自己排队，有三条路：
+
+| 方案 | 为什么不用 |
+| --- | --- |
+| 自己起线程放音乐 | 音量滑条、淡入淡出、暂停、切维度全部要重写，且和原版声音引擎抢设备 |
+| 反射轮询 `currentMusic` 是否还 active | `tick()` 会在同一个 tick 里把 `currentMusic` 置空并立刻挑下一首，轮询容易错过窗口 |
+| **在 `getSituationalMusic` 返回前做判断**（采用） | 这个方法是 `tick()` 每帧都会调的入口，返回什么就播什么，是唯一稳定的时机 |
+
+具体做法：
+
+1. `PlaylistPlayer` 持有 `QUEUE`（曲目 id 列表）、`index`、`RepeatMode`、`paused/finished`。
+2. `MenuMusic.overrideSituational()` 在返回 `Music` 之前调用 `PlaylistPlayer.syncNaturalEnd(mc)`：若 `currentMusic` 是本模组的实例、且 `soundManager.isActive(currentMusic)` 已经为 false、且这首已经放了 2 秒以上（排除刚起播还没注册进引擎的瞬间），就认定"放完了"，`index++`。
+3. 紧接着 `serve(playlistId)` 返回**新的** `currentTrack()`，`MusicManager` 发现 `canReplace(music)` 为真（音效 id 变了），自己 `stop()` 旧的、`startPlaying()` 新的。
+4. 于是"下一首"永远由原版帮我切，`nextSongDelay`、淡入淡出、暂停、切维度停止统统不用管。
+
+几个容易踩的点：
+
+- **单曲循环**不能靠 `index` 不动：要让 `syncNaturalEnd` 直接 `return`，让 `tick()` 走它自己的"`currentMusic` 失效 → 置空 → 立刻重播同一个 `Music`"路径，这样才会真的从头再来。
+- **顺序播放到末尾**要 `finished = true` 并 `stopNow()`，否则 `getSituationalMusic` 会一直返回最后一首，变成隐性单曲循环。
+- **暂停**用 Mixin 在 `MusicManager.tick()` 的 `HEAD` 处 `cancel`：这样"当前曲目暂停"和"不再挑新歌"两件事同时成立，恢复时只需 `restart()`。
+- **进度条**不能用帧计数：`startedAt` 取"观察到这首变成当前曲"的时刻（每 tick 在 `observe()` 里比对 id），暂停时把秒数存进 `elapsedAtPause`。试听与单曲循环会重放同一个 `SoundInstance`，id 不变，所以显示时要对总时长取模，否则会看到 `0:11 / 0:06`。
+
 ---
 
 ## 5. 26.3 与 26.4 的双工程
@@ -180,10 +205,13 @@ private GridLayout.RowHelper menumusic$captureRowHelper(GridLayout grid, int col
 | 界面渲染入口 | `extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick)` | `extractRenderState(GuiGraphicsExtractor g)`，鼠标坐标改用 `g.mouseX()/g.mouseY()` |
 | 数值裁剪 | `Mth.clamp(...)` | `Math.clamp(...)`（Java 25 标准库），删掉 `Mth` 导入 |
 | 声音事件容器 | `new WeighedSoundEvents(id, null)` | `new WeighedSoundEvents(null)`（单参） |
+| 控件显隐 | `widget.visible = flag`（public 字段） | `widget.setVisible(flag)`（字段变 protected） |
 | 依赖版本 | `minecraft_version=26.3`，Fabric API `0.166.2+26.3` | `26.4-pre-1`，Fabric API `0.167.1+26.4` |
 | `fabric.mod.json` 版本约束 | `~26.3` | `>=26.4-pre-1 <26.5` |
 
 维护建议：改功能先改 `menumusic/`，编译通过后把改动同步到 `menumusic264/`，再对这两个文件做一次 `diff` 确认只剩 API 签名差异：
+
+> 验证状态：1.2.0 的全部新功能都在 **26.3 实机**上跑通了（含游戏内存档内连续播放、暂停、切歌、循环模式、增删改列表）。26.4-pre-1 只做到**编译验证**——本次开发环境的 HTTPS 出口有问题，`36.json` 资源索引下载不下来（见第 7 节），跑不起 26.4 客户端。两边差异只有上表那几处 API 签名，属于机械替换。
 
 ```bash
 diff -r menumusic/src menumusic264/src
@@ -210,6 +238,10 @@ diff -r menumusic/src menumusic264/src
 | 13 | 改了默认键位，老玩家还是 M | 原版把已保存的绑定写在 `options.txt`，不会因为默认值变化而重置 | 这是预期行为；文档里提示用户去按键绑定里改回「未指定」 |
 | 14 | Mod Menu 没装时启动即崩的担心 | entrypoint 类被无条件加载 | 独立 entrypoint + `suggests`，没装时类不被解析；实测无 Mod Menu 环境启动正常 |
 | 15 | 试听切歌有 1-2 秒延迟 | `MusicManager` 用 `nextSongDelay` 控制下一次选曲 | `restart()` 里 `stopPlaying()` + 反射把 `nextSongDelay` 置 0，下一 tick 立即生效 |
+| 16 | 播到第一首自定义 WAV 时客户端直接 `SIGSEGV`，崩在 `AL10.alBufferData` 里的 `libc` 拷贝 | `AudioStream#read` 返回的是 `ByteBuffer.wrap(byte[])`（**堆内**缓冲）。OpenAL 要的是原生地址，LWJGL 对堆缓冲取到的是数组字段偏移（`0x10`），驱动照着这个地址 `memcpy` 就炸了；寄存器里 `si_addr=0x10` 正是铁证 | WAV/MP3 解码输出统一走 `ByteBuffer.allocateDirect` + `put`（`AudioStreams.direct(...)`），并按帧对齐。**ogg 一直正常，因为原版 `JOrbisAudioStream` 返回的就是 direct buffer** |
+| 17 | 26.4 编译报 `visible has protected access` | 26.4 把 `AbstractWidget.visible` 收成 protected 并加了 `setVisible` | 26.4 工程统一改成 `setVisible(...)`（26.3 没有该 setter，不能用同一份代码） |
+| 18 | 底部 6 个按钮文字被裁、互相压字 | 宽度写死成 `{58,68,68,68,72,44}`，「Set as current」实际要 86px | 改成按**最长文案**量宽度（`font.width(label) + 10`），只有超出窗口才等比压缩；页签宽度同理要把 `"> "` 前缀算进去 |
+| 19 | 播放条时间显示 `0:11 / 0:06` | 试听/单曲循环重放同一个 `SoundInstance`，id 不变，`observe()` 不会重置计时 | 显示时对总时长取模（暂停状态改为夹紧到总时长） |
 
 ---
 
@@ -255,7 +287,7 @@ cd menumusic      && ./gradlew build   # 26.3
 cd menumusic264   && ./gradlew build   # 26.4-pre-1
 ```
 
-产物：`build/libs/menumusic-1.1.2.jar`，重命名为 `MenuMusic-1.1.2-mc26.3.jar` / `MenuMusic-1.1.2-mc26.4-pre1.jar`。
+产物：`build/libs/menumusic-1.2.0.jar`，重命名为 `MenuMusic-1.2.0-mc26.3.jar` / `MenuMusic-1.2.0-mc26.4-pre1.jar`。
 
 发布前检查清单：
 
@@ -288,8 +320,9 @@ cd menumusic264   && ./gradlew build   # 26.4-pre-1
 - 末影龙战斗音乐、终末之诗不替换（有意为之，保护演出）。
 - 资源包新增曲目只能按文件名推断标题，除非在 `vanilla_music.json` 里补条目。
 - 26.x 的音频引擎与 GUI 渲染管线与 1.21.1 及更早版本不兼容，若要做旧版本需单独分支。
-- 可考虑：按生物群系/维度分别指定曲目、播放列表与随机权重、淡入淡出时长可调、曲目收藏与最近播放。
+- 进度条只读：拖动跳转需要重开一条"从指定偏移开始"的 PCM 流（`CustomAudio` 目前只能从头解码），ogg 尤其麻烦。
+- 可考虑：按生物群系/维度分别指定曲目、播放列表随机权重、淡入淡出时长可调、播放列表导入/导出（`.m3u`）。
 
 ---
 
-*文档随 1.1.2 发布包一同归档；如后续版本有改动，请在文末追加变更记录，不要覆盖历史结论。*
+*文档随 1.2.0 发布包一同归档；如后续版本有改动，请在文末追加变更记录，不要覆盖历史结论。*

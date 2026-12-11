@@ -65,6 +65,11 @@ public final class MenuMusic {
         config = MenuMusicConfig.load(LOG);
         TrackCatalog.refresh(minecraft);
         rebuildIndex();
+        PlaylistPlayer.bootstrap();
+        LOG.info("[MenuMusic] {} tracks available ({} custom), {} playlist(s)",
+                TrackCatalog.all().size(),
+                TrackCatalog.all().stream().filter(track -> track.custom).count(),
+                config.playlists.size());
     }
 
     public static void rebuildIndex() {
@@ -91,6 +96,9 @@ public final class MenuMusic {
     }
 
     public static Track byEvent(Identifier event) {
+        if (event == null || !event.getNamespace().equals(MOD_ID)) {
+            return null;
+        }
         return BY_EVENT.get(event);
     }
 
@@ -118,14 +126,20 @@ public final class MenuMusic {
         if (preview != null) {
             return musicFor(preview);
         }
-        if (minecraft.player == null) {
-            if (config.menuEnabled && !config.menuTrack.isEmpty() && vanilla == Musics.MENU) {
-                Track track = find(config.menuTrack);
-                return track == null ? null : musicFor(track);
-            }
+        if (PlaylistPlayer.paused()) {
             return null;
         }
-        if (!config.gameEnabled || config.gameTrack.isEmpty() || vanilla == null) {
+        if (minecraft.player == null) {
+            if (!config.menuEnabled || vanilla != Musics.MENU) {
+                return null;
+            }
+            if (!config.menuPlaylist.isEmpty()) {
+                PlaylistPlayer.syncNaturalEnd(minecraft);
+                return registerAndWrap(minecraft, PlaylistPlayer.serve(config.menuPlaylist));
+            }
+            return registerAndWrap(minecraft, find(config.menuTrack));
+        }
+        if (!config.gameEnabled) {
             return null;
         }
         if (vanilla == Musics.END_BOSS || vanilla == Musics.CREDITS) {
@@ -135,17 +149,49 @@ public final class MenuMusic {
         if (screen != null && screen.getBackgroundMusic() != null) {
             return null;
         }
-        Track track = find(config.gameTrack);
-        return track == null ? null : musicFor(track);
+        if (!config.gamePlaylist.isEmpty()) {
+            // A playlist keeps playing between vanilla's long random gaps, so a
+            // null situational pick is not a reason to fall silent here.
+            PlaylistPlayer.syncNaturalEnd(minecraft);
+            return registerAndWrap(minecraft, PlaylistPlayer.serve(config.gamePlaylist));
+        }
+        if (vanilla == null || config.gameTrack.isEmpty()) {
+            return null;
+        }
+        return registerAndWrap(minecraft, find(config.gameTrack));
+    }
+
+    private static @Nullable Music registerAndWrap(Minecraft minecraft, @Nullable Track track) {
+        if (track == null) {
+            return null;
+        }
+        ensureRegistered(minecraft, track);
+        return musicFor(track);
     }
 
     /** Makes sure the vanilla sound registry knows the events we are about to play. */
     public static void ensureRegistered(Minecraft minecraft) {
         SoundManager manager = minecraft.getSoundManager();
+        if (manager == null) {
+            return;
+        }
         Map<Identifier, WeighedSoundEvents> registry = ((SoundManagerAccessor) manager).getMenuMusicRegistry();
         register(registry, find(config.menuTrack));
         register(registry, find(config.gameTrack));
         register(registry, preview);
+        register(registry, PlaylistPlayer.currentTrack());
+        for (String id : PlaylistPlayer.queue()) {
+            register(registry, find(id));
+        }
+    }
+
+    private static void ensureRegistered(Minecraft minecraft, Track track) {
+        SoundManager manager = minecraft.getSoundManager();
+        if (manager == null) {
+            return;
+        }
+        Map<Identifier, WeighedSoundEvents> registry = ((SoundManagerAccessor) manager).getMenuMusicRegistry();
+        register(registry, track);
     }
 
     private static void register(Map<Identifier, WeighedSoundEvents> registry, @Nullable Track track) {
@@ -173,8 +219,54 @@ public final class MenuMusic {
             return;
         }
         MusicManager manager = minecraft.getMusicManager();
+        if (manager == null) {
+            return;
+        }
         manager.stopPlaying();
         ((MusicManagerAccessor) manager).setMenuMusicNextSongDelay(0);
+        PlaylistPlayer.onRestart();
+    }
+
+    /** Stops the current song without scheduling a new one (used by pause). */
+    public static void stopNow() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft == null) {
+            return;
+        }
+        MusicManager manager = minecraft.getMusicManager();
+        if (manager != null) {
+            manager.stopPlaying();
+        }
+        PlaylistPlayer.onRestart();
+    }
+
+    public static boolean isPaused() {
+        return PlaylistPlayer.paused();
+    }
+
+    /** Called once per client tick, keeps the playlist state in sync with the sound engine. */
+    public static void tick(Minecraft minecraft) {
+        PlaylistPlayer.observe(minecraft);
+    }
+
+    /** Remembers a song in the "recently played" list. */
+    public static void rememberRecent(Track track) {
+        if (track == null) {
+            return;
+        }
+        Playlist recent = config.recent();
+        if (Playlist.BUILTIN_RECENT.equals(PlaylistPlayer.loadedPlaylist())) {
+            return;
+        }
+        if (!recent.tracks.isEmpty() && track.id.equals(recent.tracks.get(0))) {
+            return;
+        }
+        recent.tracks.remove(track.id);
+        recent.tracks.add(0, track.id);
+        while (recent.tracks.size() > 30) {
+            recent.tracks.remove(recent.tracks.size() - 1);
+        }
+        config.save(LOG);
     }
 
     public static void setPreview(@Nullable Track track) {
@@ -218,6 +310,7 @@ public final class MenuMusic {
             config.save(LOG);
             TrackCatalog.refresh(Minecraft.getInstance());
             rebuildIndex();
+            LOG.info("[MenuMusic] Imported {} file(s), {} custom tracks total", count, config.custom.size());
         }
         return count;
     }
@@ -272,6 +365,7 @@ public final class MenuMusic {
             config.save(LOG);
             TrackCatalog.refresh(Minecraft.getInstance());
             rebuildIndex();
+            LOG.info("[MenuMusic] Folder scan found {} new file(s), {} custom tracks total", added, config.custom.size());
         }
         return added;
     }
@@ -303,6 +397,11 @@ public final class MenuMusic {
         if (preview != null && key.equals(preview.id)) {
             preview = null;
         }
+        // Drop dangling ids from every playlist so the lists stay playable.
+        for (Playlist playlist : config.playlists) {
+            playlist.tracks.remove(key);
+        }
+        PlaylistPlayer.reload();
         config.save(LOG);
         TrackCatalog.refresh(Minecraft.getInstance());
         rebuildIndex();

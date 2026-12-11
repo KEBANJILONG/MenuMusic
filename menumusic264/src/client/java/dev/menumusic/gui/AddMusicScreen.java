@@ -71,8 +71,6 @@ public class AddMusicScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        int mouseX = graphics.mouseX();
-        int mouseY = graphics.mouseY();
         graphics.fill(this.panelLeft, this.panelTop, this.panelLeft + this.panelWidth, this.panelTop + this.panelHeight, 0xC80C0E12);
         graphics.outline(this.panelLeft, this.panelTop, this.panelWidth, this.panelHeight, 0x30FFFFFF);
 

@@ -18,7 +18,6 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 
 /**
  * Turns a file on disk (ogg / wav / mp3) into the little PCM stream interface
@@ -119,11 +118,18 @@ public final class CustomAudio {
         @Override
         public ByteBuffer read(int expectedSize) throws IOException {
             int want = Math.min(Math.max(expectedSize, 1024), this.scratch.length);
+            // Keep whole frames so OpenAL never sees a half sample.
+            int frame = Math.max(1, this.format.getFrameSize());
+            want -= want % frame;
+            if (want <= 0) {
+                want = frame;
+            }
             int read = this.in.read(this.scratch, 0, want);
             if (read <= 0) {
-                return ByteBuffer.allocate(0);
+                return AudioStreams.empty();
             }
-            return ByteBuffer.wrap(Arrays.copyOf(this.scratch, read));
+            read -= read % frame;
+            return AudioStreams.direct(this.scratch, 0, read);
         }
 
         @Override
@@ -205,14 +211,17 @@ public final class CustomAudio {
                     }
                 }
                 int available = this.pending.length - this.pendingOffset;
-                int take = Math.min(available, Math.max(1024, expectedSize - out.size()));
+                int take = Math.min(available, expectedSize - out.size());
+                if (take <= 0) {
+                    break;
+                }
                 out.write(this.pending, this.pendingOffset, take);
                 this.pendingOffset += take;
             }
             if (out.size() == 0) {
-                return ByteBuffer.allocate(0);
+                return AudioStreams.empty();
             }
-            return ByteBuffer.wrap(out.toByteArray());
+            return AudioStreams.direct(out.toByteArray());
         }
 
         @Override
@@ -236,7 +245,7 @@ public final class CustomAudio {
 
             @Override
             public java.nio.ByteBuffer read(int expectedSize) {
-                return java.nio.ByteBuffer.allocate(0);
+                return AudioStreams.empty();
             }
 
             @Override
